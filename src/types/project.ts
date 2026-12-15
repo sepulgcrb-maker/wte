@@ -1,4 +1,4 @@
-export type PortalView = 'portal' | 'investor' | 'shareholders' | 'termsheet' | 'sha' | 'legal' | 'admin';
+export type PortalView = 'portal' | 'investor' | 'shareholders' | 'termsheet' | 'sha' | 'legal' | 'milestone' | 'admin';
 
 export type AssumptionClassification =
   | 'Data dasar'
@@ -390,4 +390,215 @@ export interface LegalAuthStatus {
   actorLabel: string;
   roleConfigStatus: Record<LegalRole, 'env' | 'claimed' | 'unconfigured'>;
 }
+
+export type MilestoneTrackCategory =
+  | 'Teknis'
+  | 'Legal'
+  | 'Pendanaan'
+  | 'Konstruksi'
+  | 'Pengadaan';
+
+export type MilestoneTaskStatus =
+  | 'Belum Dimulai'
+  | 'Dalam Proses'
+  | 'Menunggu Verifikasi'
+  | 'Selesai'
+  | 'Tertunda';
+
+export type MilestoneVerificationStatus =
+  | 'Belum Diverifikasi'
+  | 'Menunggu Verifikasi'
+  | 'Terverifikasi'
+  | 'Ditolak';
+
+export type PaymentApprovalStatus =
+  | 'Menunggu Bukti Pekerjaan'
+  | 'Siap Diproses'
+  | 'Disetujui Investor'
+  | 'Disetujui Lengkap'
+  | 'Ditahan / Ditolak';
+
+export type DocumentMilestoneStatus =
+  | 'Draft'
+  | 'Under Review'
+  | 'Approved'
+  | 'Rejected'
+  | 'Expired';
+
+export type MilestoneReportType =
+  | 'weekly'
+  | 'monthly'
+  | 'financial'
+  | 'delay'
+  | 'disbursement'
+  | 'completed'
+  | 'risk';
+
+export interface MilestoneTaskItem {
+  id: string;
+  title: string;
+  track: MilestoneTrackCategory;
+  picParty: 'Developer – PT FGI' | 'Investor' | 'BUMD/Pemda' | 'Vendor/EPC';
+  status: MilestoneTaskStatus;
+  progressPercent: number; // Hanya dapat mencapai 100% jika diverifikasi dengan bukti
+  notes: string;
+  updatedAt: string;
+}
+
+export interface GanttScheduleChangeEntry {
+  id: string;
+  timestamp: string;
+  milestoneId: string;
+  milestoneTitle: string;
+  actorRole: LegalRole;
+  actorLabel: string;
+  previousRange: string;
+  newRange: string;
+  reason: string;
+}
+
+export interface ProjectMilestoneItem {
+  id: string;
+  orderNumber: number;
+  code: string;
+  title: string;
+  subtitle: string;
+  targetStartMonth: number; // 1..24
+  targetEndMonth: number; // 1..24
+  targetStartDate: string; // YYYY-MM-DD (estimasi awal)
+  targetEndDate: string;
+  actualStartDate: string;
+  actualEndDate: string;
+  actualStartMonth: number | null;
+  actualEndMonth: number | null;
+  durationDays: number;
+  dependencies: string[]; // ID milestone pendahulu
+  isCriticalPath: boolean;
+  isDelayed: boolean;
+  delayDays: number;
+  delayReason: string;
+  primaryTrack: MilestoneTrackCategory;
+  status: MilestoneTaskStatus;
+  tasks: MilestoneTaskItem[];
+  // Financial Milestone Fields (editable & zero auto-disbursement)
+  approvedBudget: number;
+  contractValue: number;
+  plannedDisbursement: number;
+  realizedDisbursement: number;
+  paymentSchedulePercent: number; // Diisi manual berdasarkan kesepakatan investor, kontrak EPC, & jadwal vendor
+  paymentTermNote: string;
+  workEvidenceFileName: string;
+  workEvidenceStoredName: string;
+  workEvidenceMimeType: string;
+  workEvidenceUploadedAt: string;
+  workEvidenceUploadedBy: string;
+  workEvidenceSummary: string;
+  verificationStatus: MilestoneVerificationStatus;
+  verifiedBy: string;
+  verifiedAt: string;
+  verificationNote: string;
+  paymentApprovalStatus: PaymentApprovalStatus;
+  paymentApprovedBy: string;
+  paymentApprovedAt: string;
+  paymentApprovalNote: string;
+}
+
+export interface MilestoneDocumentItem {
+  id: string;
+  orderNumber: number;
+  milestoneId: string;
+  groupTitle: string;
+  description: string;
+  allowedRoles: LegalRole[];
+  status: DocumentMilestoneStatus;
+  documentNumber: string;
+  issueDate: string;
+  expiryDate: string;
+  reviewNote: string;
+  fileName: string;
+  storedFileName: string;
+  mimeType: string;
+  fileSizeBytes: number;
+  uploadedAt: string;
+  uploadedBy: string;
+  approvedBy: string;
+  approvedAt: string;
+}
+
+export interface ProjectRiskItem {
+  id: string;
+  milestoneId: string;
+  title: string;
+  category: MilestoneTrackCategory;
+  severity: 'Rendah' | 'Sedang' | 'Tinggi';
+  mitigationPlan: string;
+  ownerParty: 'Developer – PT FGI' | 'Investor' | 'BUMD/Pemda' | 'Vendor/EPC';
+  status: 'Terbuka' | 'Dalam Mitigasi' | 'Selesai';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WasteServiceReportItem {
+  id: string;
+  reportDate: string;
+  periodLabel: string;
+  wasteVolumeTonPerDay: number;
+  serviceComplianceNote: string;
+  cooperationStatus: 'Sesuai Komitmen' | 'Perlu Koordinasi' | 'Kendala Lapangan';
+  submittedBy: string;
+  createdAt: string;
+}
+
+export interface MilestoneUserEntry {
+  id: string;
+  fullName: string;
+  organization: string;
+  role: LegalRole;
+  positionTitle: string;
+  active: boolean;
+  addedAt: string;
+}
+
+export interface MilestoneAuditEntry {
+  id: string;
+  timestamp: string;
+  actorRole: LegalRole;
+  actorLabel: string;
+  section: 'OVERVIEW' | 'MILESTONE' | 'FINANCIAL' | 'GANTT' | 'DOCUMENT' | 'RISK' | 'BUMD' | 'USER';
+  targetId: string;
+  targetTitle: string;
+  action: string;
+  detail: string;
+}
+
+export interface ResponsibilityPartyCard {
+  id: 'developer' | 'investor' | 'bumd' | 'vendor';
+  partyName: string;
+  roleLabel: string;
+  responsibilities: string[];
+  linkedMilestoneIds: string[];
+}
+
+export interface ProjectMilestoneWorkspaceData {
+  projectStatus:
+    | 'Persiapan & Uji Tuntas Awal'
+    | 'Negosiasi & Kesepakatan Hukum'
+    | 'Perizinan & Financial Close'
+    | 'Konstruksi & Instalasi'
+    | 'Commissioning'
+    | 'Commercial Operation Date (COD)';
+  kickoffReferenceDate: string; // Baseline date reference untuk estimasi jadwal 24 bulan
+  estimationNotice: string;
+  spvStructureSummary: string;
+  dividendPolicySummary: string;
+  milestones: ProjectMilestoneItem[];
+  documents: MilestoneDocumentItem[];
+  risks: ProjectRiskItem[];
+  wasteServiceReports: WasteServiceReportItem[];
+  scheduleChanges: GanttScheduleChangeEntry[];
+  users: MilestoneUserEntry[];
+  responsibilities: ResponsibilityPartyCard[];
+  updatedAt: string;
+}
+
 

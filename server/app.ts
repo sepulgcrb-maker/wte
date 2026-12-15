@@ -21,6 +21,7 @@ import type {
   ShaData,
   TermSheetData,
 } from '../src/types/project.ts';
+import { registerMilestoneRoutes } from './milestoneRoutes.ts';
 
 const SEED_DATA_DIR = path.resolve(process.cwd(), 'data');
 const IS_VERCEL = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
@@ -47,6 +48,8 @@ const SEEDABLE_JSON_FILES = [
   'sha-agreement.json',
   'legal-documents.json',
   'legal-audit-log.json',
+  'milestone-workspace.json',
+  'milestone-audit-log.json',
 ];
 
 const SESSION_SECRET = process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
@@ -2089,6 +2092,18 @@ export function createApiApp(): Express {
       console.error('Failed to log DD report export:', error);
       res.status(500).json({ error: 'Gagal mencatat ekspor laporan due diligence.' });
     }
+  });
+
+  registerMilestoneRoutes(app, {
+    dataDir: DATA_DIR,
+    ensureDataDir,
+    verifyLegalSession,
+    requireLegalAuth,
+    requireLegalRoles,
+    detectAllowedFileMagic,
+    applyPdfWatermark,
+    sanitizeFiniteNumber,
+    sanitizeString,
   });
 
   return app;

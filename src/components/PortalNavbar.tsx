@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ExternalLink, FileCheck2, FileDown, Menu, PieChart, Presentation, Printer, Scale, Settings, ShieldCheck, X } from 'lucide-react';
+import { CalendarRange, ExternalLink, FileCheck2, FileDown, Menu, PieChart, Presentation, Printer, Scale, Settings, ShieldCheck, X } from 'lucide-react';
 import type { CompanyProfile, PortalView } from '../types/project';
 
 interface PortalNavbarProps {
@@ -236,6 +236,17 @@ export function PortalNavbar({
                 <ShieldCheck className="h-4 w-4" />
                 Corporate Legal &amp; Due Diligence
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onChangeView('milestone');
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white/10 text-[#D4AF37] hover:bg-white/20 cursor-pointer"
+              >
+                <CalendarRange className="h-4 w-4" />
+                Project Milestone
+              </button>
               <a
                 href="https://foresyndoglobalindonesia.my.id"
                 target="_blank"
@@ -356,6 +367,18 @@ export function PortalNavbar({
             >
               <ShieldCheck className={`h-3.5 w-3.5 ${activeView === 'legal' ? 'text-white' : 'text-emerald-600'}`} />
               {activeView === 'legal' ? 'Kembali ke Portal' : 'Corporate Legal'}
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeView(activeView === 'milestone' ? 'portal' : 'milestone')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeView === 'milestone'
+                  ? 'border-emerald-600 bg-emerald-600 text-white'
+                  : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+              }`}
+            >
+              <CalendarRange className={`h-3.5 w-3.5 ${activeView === 'milestone' ? 'text-white' : 'text-[#C59B27]'}`} />
+              {activeView === 'milestone' ? 'Kembali ke Portal' : 'Project Milestone'}
             </button>
             <button
               type="button"

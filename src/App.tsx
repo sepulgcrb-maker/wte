@@ -6,6 +6,7 @@ import { HeroAndOverview } from './components/HeroAndOverview';
 import { InvestmentAndFinancialDashboard } from './components/InvestmentAndFinancialDashboard';
 import { InvestorPresentationView } from './components/InvestorPresentationView';
 import { PORTAL_SECTIONS, PortalNavbar } from './components/PortalNavbar';
+import { ProjectMilestoneView } from './components/ProjectMilestoneView';
 import { ShaView } from './components/ShaView';
 import { ShareholdersDividendView } from './components/ShareholdersDividendView';
 import { TechnologyAndProduction } from './components/TechnologyAndProduction';
@@ -166,6 +167,19 @@ export default function App() {
           />
         )}
 
+        {activeView === 'milestone' && (
+          <ProjectMilestoneView
+            config={config}
+            adminToken={adminToken}
+            legalToken={legalToken}
+            onLegalTokenChange={setLegalToken}
+            onBackToPortal={() => {
+              setActiveView('portal');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
+
         {activeView === 'admin' && (
           <AdminPanelView
             config={config}
@@ -284,6 +298,16 @@ export default function App() {
                 className="block text-left text-emerald-300 hover:text-emerald-200 cursor-pointer"
               >
                 Corporate Legal &amp; Due Diligence
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveView('milestone');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="block text-left text-[#D4AF37] hover:text-amber-200 cursor-pointer"
+              >
+                Project Milestone (24 Bln)
               </button>
               <a
                 href="https://foresyndoglobalindonesia.my.id"
