@@ -1,15 +1,21 @@
-import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   ArrowLeft,
   CheckCircle2,
   Database,
+  Eye,
+  EyeOff,
   Inbox,
+  KeyRound,
+  Lock,
   RefreshCw,
   RotateCcw,
   Save,
+  ShieldCheck,
   Trash2,
   Upload,
 } from 'lucide-react';
+import { DEFAULT_PROJECT_CONFIG } from '../data/defaultProjectData';
 import type { PartnershipRequest, ProjectConfig } from '../types/project';
 import {
   computeProjectFinancials,
@@ -20,14 +26,24 @@ import {
 
 interface AdminPanelViewProps {
   config: ProjectConfig;
+  adminToken: string | null;
+  onAdminTokenChange: (token: string | null) => void;
   onConfigSaved: (next: ProjectConfig) => void;
   onBackToPortal: () => void;
+}
+
+interface AdminAuthStatus {
+  configured: boolean;
+  source: 'env' | 'claimed' | 'unconfigured';
+  authenticated: boolean;
 }
 
 type AdminTab = 'operations' | 'pricing' | 'capex' | 'opex' | 'company' | 'partnerships';
 
 export function AdminPanelView({
   config,
+  adminToken,
+  onAdminTokenChange,
   onConfigSaved,
   onBackToPortal,
 }: AdminPanelViewProps) {
@@ -37,6 +53,19 @@ export function AdminPanelView({
   const [resetting, setResetting] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
+  const [authStatus, setAuthStatus] = useState<AdminAuthStatus | null>(null);
+  const [authChecking, setAuthChecking] = useState(true);
+  const [authSubmitting, setAuthSubmitting] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [pinInput, setPinInput] = useState('');
+  const [confirmPinInput, setConfirmPinInput] = useState('');
+  const [showPin, setShowPin] = useState(false);
+
+  const [currentPinChange, setCurrentPinChange] = useState('');
+  const [newPinChange, setNewPinChange] = useState('');
+  const [confirmNewPinChange, setConfirmNewPinChange] = useState('');
+  const [changingPin, setChangingPin] = useState(false);
+
   const [partnerships, setPartnerships] = useState<PartnershipRequest[]>([]);
   const [loadingPartnerships, setLoadingPartnerships] = useState(false);
 
@@ -44,37 +73,189 @@ export function AdminPanelView({
     setDraft(config);
   }, [config]);
 
-  const loadPartnerships = async () => {
+  const checkAuthStatus = async (tokenOverride?: string | null) => {
+    setAuthChecking(true);
+    const activeToken = tokenOverride !== undefined ? tokenOverride : adminToken;
+    try {
+      const res = await fetch('/api/admin/auth/status', {
+        headers: activeToken ? { Authorization: `Bearer ${activeToken}` } : undefined,
+      });
+      if (res.ok) {
+        const data = (await res.json()) as AdminAuthStatus;
+        setAuthStatus(data);
+        if (!data.authenticated && activeToken) {
+          onAdminTokenChange(null);
+        }
+      }
+    } catch {
+      setAuthStatus({ configured: true, source: 'env', authenticated: false });
+    } finally {
+      setAuthChecking(false);
+    }
+  };
+
+  useEffect(() => {
+    checkAuthStatus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [adminToken]);
+
+  const loadPartnerships = async (tokenOverride?: string) => {
+    const activeToken = tokenOverride ?? adminToken;
+    if (!activeToken) return;
     setLoadingPartnerships(true);
     try {
-      const res = await fetch('/api/partnerships');
+      const res = await fetch('/api/partnerships', {
+        headers: { Authorization: `Bearer ${activeToken}` },
+      });
+      if (res.status === 401) {
+        onAdminTokenChange(null);
+        return;
+      }
       if (res.ok) {
         const list = (await res.json()) as PartnershipRequest[];
         setPartnerships(list);
       }
     } catch {
-      // ignore fetch error on mount
+      // ignore fetch error
     } finally {
       setLoadingPartnerships(false);
     }
   };
 
   useEffect(() => {
-    loadPartnerships();
-  }, []);
+    if (authStatus?.authenticated && adminToken) {
+      loadPartnerships(adminToken);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authStatus?.authenticated, adminToken]);
+
+  const handlePinLogin = async (e: FormEvent) => {
+    e.preventDefault();
+    setAuthSubmitting(true);
+    setAuthError(null);
+    try {
+      const res = await fetch('/api/admin/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: pinInput }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'PIN Admin tidak sesuai.');
+      }
+      setPinInput('');
+      onAdminTokenChange(data.token as string);
+      await checkAuthStatus(data.token as string);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Gagal memverifikasi PIN Admin.');
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
+  const handlePinSetup = async (e: FormEvent) => {
+    e.preventDefault();
+    setAuthSubmitting(true);
+    setAuthError(null);
+    try {
+      const res = await fetch('/api/admin/auth/setup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: pinInput, confirmPin: confirmPinInput }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Gagal menetapkan PIN Admin.');
+      }
+      setPinInput('');
+      setConfirmPinInput('');
+      onAdminTokenChange(data.token as string);
+      await checkAuthStatus(data.token as string);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Gagal menetapkan PIN Admin.');
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
+  const handleLockAdmin = async () => {
+    try {
+      if (adminToken) {
+        await fetch('/api/admin/auth/logout', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${adminToken}` },
+        });
+      }
+    } catch {
+      // ignore network error on logout
+    } finally {
+      onAdminTokenChange(null);
+      setPartnerships([]);
+      setStatusMsg(null);
+      setAuthStatus((prev) => (prev ? { ...prev, authenticated: false } : prev));
+    }
+  };
+
+  const handleChangePin = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!adminToken) return;
+    setChangingPin(true);
+    setStatusMsg(null);
+    try {
+      const res = await fetch('/api/admin/auth/change-pin', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          currentPin: currentPinChange,
+          newPin: newPinChange,
+          confirmNewPin: confirmNewPinChange,
+        }),
+      });
+      const data = await res.json();
+      if (res.status === 401 && data.error?.includes('Sesi')) {
+        onAdminTokenChange(null);
+        return;
+      }
+      if (!res.ok) {
+        throw new Error(data.error || 'Gagal mengganti PIN Admin.');
+      }
+      setCurrentPinChange('');
+      setNewPinChange('');
+      setConfirmNewPinChange('');
+      setStatusMsg({ type: 'ok', text: 'PIN Admin berhasil diperbarui dan tersimpan aman.' });
+    } catch (err) {
+      setStatusMsg({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Gagal mengganti PIN Admin.',
+      });
+    } finally {
+      setChangingPin(false);
+    }
+  };
 
   const previewFinancials = useMemo(() => computeProjectFinancials(draft), [draft]);
 
   const handleSave = async () => {
+    if (!adminToken) return;
     setSaving(true);
     setStatusMsg(null);
     try {
       const res = await fetch('/api/config', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
         body: JSON.stringify(draft),
       });
       const data = await res.json();
+      if (res.status === 401) {
+        onAdminTokenChange(null);
+        throw new Error(data.error || 'Sesi Admin telah berakhir. Silakan masukkan PIN ulang.');
+      }
       if (!res.ok) {
         throw new Error(data.error || 'Gagal menyimpan konfigurasi ke database.');
       }
@@ -95,11 +276,19 @@ export function AdminPanelView({
   };
 
   const handleResetDefault = async () => {
+    if (!adminToken) return;
     setResetting(true);
     setStatusMsg(null);
     try {
-      const res = await fetch('/api/config/reset', { method: 'POST' });
+      const res = await fetch('/api/config/reset', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
       const data = await res.json();
+      if (res.status === 401) {
+        onAdminTokenChange(null);
+        throw new Error(data.error || 'Sesi Admin telah berakhir.');
+      }
       if (!res.ok) {
         throw new Error(data.error || 'Gagal mereset konfigurasi.');
       }
@@ -120,10 +309,16 @@ export function AdminPanelView({
   };
 
   const handleDeletePartnership = async (id: string) => {
+    if (!adminToken) return;
     try {
       const res = await fetch(`/api/partnerships/${encodeURIComponent(id)}`, {
         method: 'DELETE',
+        headers: { Authorization: `Bearer ${adminToken}` },
       });
+      if (res.status === 401) {
+        onAdminTokenChange(null);
+        return;
+      }
       if (res.ok) {
         setPartnerships((prev) => prev.filter((p) => p.id !== id));
       }
@@ -150,6 +345,129 @@ export function AdminPanelView({
     };
     reader.readAsDataURL(file);
   };
+
+  if (authChecking) {
+    return (
+      <div className="bg-slate-50 min-h-screen flex items-center justify-center p-6">
+        <div className="max-w-md w-full p-8 rounded-2xl bg-white border border-slate-200 text-center space-y-3">
+          <Lock className="h-7 w-7 text-navy-900 mx-auto" />
+          <p className="text-sm font-semibold text-navy-900">
+            Memeriksa status akses keamanan Admin Panel...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!authStatus?.authenticated) {
+    const isSetupMode = authStatus ? !authStatus.configured : false;
+    return (
+      <div className="bg-slate-50 min-h-screen flex items-center justify-center px-4 py-14">
+        <div className="max-w-md w-full rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+          <div className="p-6 bg-[#0B192C] text-white">
+            <button
+              type="button"
+              onClick={onBackToPortal}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 hover:text-white mb-4 cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Kembali ke Portal Utama
+            </button>
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600/20 border border-emerald-400/30 text-emerald-300 shrink-0">
+                {isSetupMode ? <KeyRound className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
+              </span>
+              <div>
+                <h1 className="font-display text-lg font-bold text-white">
+                  {isSetupMode ? 'Buat PIN Admin Panel (Setup Awal)' : 'Akses Terbatas Admin Panel'}
+                </h1>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  {config.company.companyName}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <form
+            onSubmit={isSetupMode ? handlePinSetup : handlePinLogin}
+            className="p-6 space-y-4"
+          >
+            <p className="text-xs text-slate-600 leading-relaxed">
+              {isSetupMode
+                ? 'PIN Admin belum dikonfigurasi pada server. Tetapkan PIN 4–12 digit angka untuk mengamankan pengaturan proyek, parameter finansial, dan kotak masuk kemitraan.'
+                : 'Masukkan PIN Admin (4–12 digit) untuk membuka dan mengelola parameter proyek WTE 300 TPD.'}
+            </p>
+
+            {authError && (
+              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs font-medium text-red-800">
+                {authError}
+              </div>
+            )}
+
+            <label className="block">
+              <span className="block text-xs font-semibold text-slate-700 mb-1.5">
+                {isSetupMode ? 'PIN Admin Baru (4–12 digit angka)' : 'PIN Admin'}
+              </span>
+              <div className="relative">
+                <input
+                  type={showPin ? 'text' : 'password'}
+                  inputMode="numeric"
+                  pattern="\d{4,12}"
+                  autoFocus
+                  required
+                  value={pinInput}
+                  onChange={(e) => setPinInput(e.target.value.replace(/[^\d]/g, '').slice(0, 12))}
+                  placeholder="Masukkan 4–12 digit angka"
+                  className="w-full px-3.5 py-2.5 pr-10 rounded-lg border border-slate-300 font-mono text-sm tracking-widest text-navy-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPin((prev) => !prev)}
+                  aria-label={showPin ? 'Sembunyikan PIN' : 'Tampilkan PIN'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-navy-900 cursor-pointer"
+                >
+                  {showPin ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </label>
+
+            {isSetupMode && (
+              <label className="block">
+                <span className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Konfirmasi PIN Admin Baru
+                </span>
+                <input
+                  type={showPin ? 'text' : 'password'}
+                  inputMode="numeric"
+                  pattern="\d{4,12}"
+                  required
+                  value={confirmPinInput}
+                  onChange={(e) =>
+                    setConfirmPinInput(e.target.value.replace(/[^\d]/g, '').slice(0, 12))
+                  }
+                  placeholder="Ulangi PIN Admin baru"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 font-mono text-sm tracking-widest text-navy-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </label>
+            )}
+
+            <button
+              type="submit"
+              disabled={authSubmitting}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white cursor-pointer disabled:opacity-60"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              {authSubmitting
+                ? 'Memproses...'
+                : isSetupMode
+                  ? 'Tetapkan PIN & Masuk Admin Panel'
+                  : 'Verifikasi & Masuk Admin Panel'}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-slate-50 min-h-screen py-10">
@@ -178,6 +496,14 @@ export function AdminPanelView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleLockAdmin}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-amber-200 cursor-pointer"
+            >
+              <Lock className="h-3.5 w-3.5" />
+              Kunci Admin
+            </button>
             <button
               type="button"
               onClick={handleResetDefault}
@@ -553,11 +879,11 @@ export function AdminPanelView({
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
                 <TextField
-                  label="Nama Perusahaan"
+                  label="Nama Perusahaan (Terkunci)"
                   value={draft.company.companyName}
-                  onChange={(v) =>
-                    setDraft({ ...draft, company: { ...draft.company, companyName: v } })
-                  }
+                  readOnly
+                  helperText="Nama perusahaan bersifat tetap dan tidak dapat diubah."
+                  onChange={() => {}}
                 />
                 <TextField
                   label="Nama Proyek"
@@ -599,12 +925,19 @@ export function AdminPanelView({
                 />
                 <div>
                   <span className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Unggah Logo Perusahaan (Maks 300 KB)
+                    Logo Perusahaan Aktif (Maks 300 KB)
                   </span>
                   <div className="flex items-center gap-3">
+                    {draft.company.logoImageUrl && (
+                      <img
+                        src={draft.company.logoImageUrl}
+                        alt={draft.company.companyName}
+                        className="h-10 w-10 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shrink-0"
+                      />
+                    )}
                     <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-navy-900 cursor-pointer">
                       <Upload className="h-3.5 w-3.5" />
-                      Pilih File Gambar
+                      Ganti File Logo
                       <input
                         type="file"
                         accept="image/*"
@@ -612,20 +945,98 @@ export function AdminPanelView({
                         className="hidden"
                       />
                     </label>
-                    {draft.company.logoImageUrl && (
+                    {draft.company.logoImageUrl !== DEFAULT_PROJECT_CONFIG.company.logoImageUrl && (
                       <button
                         type="button"
                         onClick={() =>
-                          setDraft({ ...draft, company: { ...draft.company, logoImageUrl: '' } })
+                          setDraft({
+                            ...draft,
+                            company: {
+                              ...draft.company,
+                              logoImageUrl: DEFAULT_PROJECT_CONFIG.company.logoImageUrl,
+                            },
+                          })
                         }
-                        className="text-xs text-red-600 hover:underline cursor-pointer"
+                        className="text-xs text-emerald-700 font-semibold hover:underline cursor-pointer"
                       >
-                        Hapus Logo
+                        Gunakan Logo FGI Default
                       </button>
                     )}
                   </div>
                 </div>
               </div>
+
+              {authStatus.source === 'claimed' && (
+                <form
+                  onSubmit={handleChangePin}
+                  className="pt-6 border-t border-slate-200 space-y-4"
+                >
+                  <div>
+                    <h3 className="font-display text-sm font-bold text-navy-900">
+                      Keamanan PIN Admin Panel
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Ubah PIN akses Admin Panel (4–12 digit angka) kapan saja dengan memasukkan
+                      PIN aktif saat ini.
+                    </p>
+                  </div>
+                  <div className="grid sm:grid-cols-3 gap-4">
+                    <label className="block">
+                      <span className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        PIN Saat Ini
+                      </span>
+                      <input
+                        type="password"
+                        inputMode="numeric"
+                        required
+                        value={currentPinChange}
+                        onChange={(e) =>
+                          setCurrentPinChange(e.target.value.replace(/[^\d]/g, '').slice(0, 12))
+                        }
+                        className="w-full px-3.5 py-2 rounded-lg border border-slate-300 font-mono text-sm text-navy-900"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        PIN Baru (4–12 digit)
+                      </span>
+                      <input
+                        type="password"
+                        inputMode="numeric"
+                        required
+                        value={newPinChange}
+                        onChange={(e) =>
+                          setNewPinChange(e.target.value.replace(/[^\d]/g, '').slice(0, 12))
+                        }
+                        className="w-full px-3.5 py-2 rounded-lg border border-slate-300 font-mono text-sm text-navy-900"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Konfirmasi PIN Baru
+                      </span>
+                      <input
+                        type="password"
+                        inputMode="numeric"
+                        required
+                        value={confirmNewPinChange}
+                        onChange={(e) =>
+                          setConfirmNewPinChange(e.target.value.replace(/[^\d]/g, '').slice(0, 12))
+                        }
+                        className="w-full px-3.5 py-2 rounded-lg border border-slate-300 font-mono text-sm text-navy-900"
+                      />
+                    </label>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={changingPin}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-xs font-semibold text-white cursor-pointer disabled:opacity-60"
+                  >
+                    <KeyRound className="h-3.5 w-3.5" />
+                    {changingPin ? 'Menyimpan PIN...' : 'Perbarui PIN Admin'}
+                  </button>
+                </form>
+              )}
             </div>
           )}
 
@@ -642,7 +1053,7 @@ export function AdminPanelView({
                 </div>
                 <button
                   type="button"
-                  onClick={loadPartnerships}
+                  onClick={() => loadPartnerships()}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${loadingPartnerships ? 'animate-spin' : ''}`} />
@@ -743,10 +1154,14 @@ function TextField({
   label,
   value,
   onChange,
+  readOnly = false,
+  helperText,
 }: {
   label: string;
   value: string;
   onChange: (val: string) => void;
+  readOnly?: boolean;
+  helperText?: string;
 }) {
   return (
     <label className="block">
@@ -754,9 +1169,18 @@ function TextField({
       <input
         type="text"
         value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        readOnly={readOnly}
+        disabled={readOnly}
+        onChange={(e) => {
+          if (!readOnly) onChange(e.target.value);
+        }}
+        className={`w-full px-3.5 py-2.5 rounded-lg border text-sm focus:outline-none ${
+          readOnly
+            ? 'border-slate-200 bg-slate-100 text-slate-500 cursor-not-allowed'
+            : 'border-slate-300 text-navy-900 focus:ring-2 focus:ring-emerald-500'
+        }`}
       />
+      {helperText && <span className="block text-[11px] text-slate-500 mt-1">{helperText}</span>}
     </label>
   );
 }

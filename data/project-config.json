@@ -1,0 +1,68 @@
+{
+  "company": {
+    "companyName": "PT. FORESYNDO GLOBAL INDONESIA",
+    "projectName": "INTEGRATED WASTE TO ENERGY PROJECT – 300 TPD",
+    "tagline": "Transforming Municipal Waste into Renewable Energy & Industrial Value",
+    "logoText": "FORESYNDO WTE",
+    "logoImageUrl": "/assets/aistudio/apple-touch-icon_8d8350ab.png",
+    "headquarters": "Jakarta, Indonesia",
+    "email": "investment@foresyndoglobal.co.id",
+    "phone": "+62 21 5790 3300",
+    "website": "https://foresyndoglobal.co.id",
+    "representativeName": "Direktorat Pengembangan Infrastruktur & Investasi",
+    "representativeTitle": "Project Development & Strategic Partnerships"
+  },
+  "operations": {
+    "capacityTpd": 300,
+    "operatingDays": 330,
+    "operatingHoursPerDay": 20,
+    "projectionYears": 20,
+    "contingencyRate": 0.1,
+    "workingCapitalMonths": 12
+  },
+  "yields": {
+    "baseAnnualWasteInput": 99000,
+    "cbgTon": 2739,
+    "rdfTon": 28332,
+    "ldpeTon": 6773,
+    "pvcTon": 478,
+    "ferrousTon": 288,
+    "nonFerrousTon": 953,
+    "organicToFermentorTon": 61011
+  },
+  "pricing": {
+    "pemdaTransportFeePerTon": 230000,
+    "tippingFeePerTon": 600000,
+    "cbgPricePerTon": 6000000,
+    "rdfPricePerTon": 400000,
+    "ldpePricePerTon": 1700000,
+    "pvcPricePerTon": 1200000,
+    "ferrousPricePerTon": 2000000,
+    "nonFerrousPricePerTon": 6400000
+  },
+  "capex": {
+    "ogbMachineryAfterDiscount": 289557924250,
+    "civilConstruction": 116000000000,
+    "fleet40Units": 37000000000,
+    "engineeringAndPermitting": 8686737727.5
+  },
+  "opex": {
+    "mainLineElectricity": 12870000000,
+    "adElectricity": 2494800000,
+    "plantLabor": 6091200000,
+    "plantMaintenance": 8686737727.5,
+    "consumablesAdminInsurance": 3000000000,
+    "truckDrivers": 2030400000,
+    "fleetFuel": 891000000,
+    "fleetMaintenance": 1850000000,
+    "fleetAdminSupport": 500000000
+  },
+  "cashflowRules": {
+    "year1RevenueFactor": 0.7,
+    "year1OpexFactor": 0.9,
+    "steadyRevenueFactor": 1,
+    "steadyOpexFactor": 1,
+    "returnWorkingCapitalFinalYear": true
+  },
+  "updatedAt": "2026-12-15T09:24:38.719Z"
+}

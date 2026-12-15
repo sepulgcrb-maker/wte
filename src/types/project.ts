@@ -1,4 +1,4 @@
-export type PortalView = 'portal' | 'investor' | 'shareholders' | 'termsheet' | 'sha' | 'admin';
+export type PortalView = 'portal' | 'investor' | 'shareholders' | 'termsheet' | 'sha' | 'legal' | 'admin';
 
 export type AssumptionClassification =
   | 'Data dasar'
@@ -333,3 +333,61 @@ export interface ShaData {
   parties: ShaPartyIdentity[];
   updatedAt: string;
 }
+
+export type LegalDocStatus = 'Belum Diunggah' | 'Draft' | 'Terverifikasi' | 'Kedaluwarsa';
+
+export type LegalRole = 'Admin' | 'BUMD' | 'Investor' | 'Developer';
+
+export type LegalConfidentiality = 'Terbatas (Due Diligence)' | 'Sangat Rahasia (Watermarked)';
+
+export interface LegalDocumentCategory {
+  id: string;
+  orderNumber: number;
+  categoryTitle: string;
+  description: string;
+  status: LegalDocStatus;
+  confidentiality: LegalConfidentiality;
+  allowedViewRoles: LegalRole[];
+  allowedDownloadRoles: LegalRole[];
+  documentNumber: string; // Kosong hingga dokumen asli diunggah; dilarang mengisi nomor fiktif
+  issuingAuthority: string;
+  issueDate: string;
+  expiryDate: string;
+  legalReviewNote: string;
+  fileName: string;
+  storedFileName: string;
+  mimeType: string;
+  fileSizeBytes: number;
+  uploadedAt: string;
+  uploadedByRole: string;
+  verifiedBy: string;
+  verifiedAt: string;
+}
+
+export interface LegalAuditLogEntry {
+  id: string;
+  timestamp: string;
+  actorRole: LegalRole;
+  actorLabel: string;
+  action:
+    | 'LOGIN'
+    | 'LOGOUT'
+    | 'SETUP_ACCESS'
+    | 'UPLOAD'
+    | 'PREVIEW'
+    | 'DOWNLOAD'
+    | 'UPDATE_METADATA'
+    | 'DELETE_FILE'
+    | 'EXPORT_DD_REPORT';
+  documentId: string;
+  documentTitle: string;
+  detail: string;
+}
+
+export interface LegalAuthStatus {
+  authenticated: boolean;
+  role: LegalRole | null;
+  actorLabel: string;
+  roleConfigStatus: Record<LegalRole, 'env' | 'claimed' | 'unconfigured'>;
+}
+

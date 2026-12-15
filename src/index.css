@@ -16,6 +16,26 @@
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  html,
+  body,
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
   body {
     font-family: var(--font-sans);
     color: #0F172A;

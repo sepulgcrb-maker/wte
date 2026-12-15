@@ -23,6 +23,9 @@ import type {
   DividendCalculationResult,
   DividendForecastRow,
   DividendHistoryEntry,
+  LegalAuditLogEntry,
+  LegalDocumentCategory,
+  LegalRole,
   ProjectConfig,
   ShaData,
   TermSheetData,
@@ -1297,3 +1300,131 @@ export async function exportShaDOCX(config: ProjectConfig, sha: ShaData): Promis
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 }
+
+export function exportLegalDueDiligencePDF(
+  config: ProjectConfig,
+  docs: LegalDocumentCategory[],
+  auditLogs: LegalAuditLogEntry[],
+  viewerRole: LegalRole,
+  actorLabel: string
+): void {
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const navy: [number, number, number] = [11, 25, 44];
+  const emerald: [number, number, number] = [5, 150, 105];
+
+  const totalCount = docs.length;
+  const verifiedCount = docs.filter((d) => d.status === 'Terverifikasi').length;
+  const uploadedCount = docs.filter((d) => d.status !== 'Belum Diunggah').length;
+  const completenessPercent = totalCount > 0 ? Math.round((verifiedCount / totalCount) * 100) : 0;
+  const generatedDate = new Date().toISOString().slice(0, 10);
+
+  doc.setFillColor(...navy);
+  doc.rect(0, 0, 210, 40, 'F');
+  doc.setFillColor(...emerald);
+  doc.rect(0, 40, 210, 2, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(8.5);
+  doc.text(`${config.company.companyName} · ${config.company.projectName}`, 14, 11);
+  doc.setFontSize(14);
+  doc.text('LAPORAN LEGAL DUE DILIGENCE PERUSAHAAN', 14, 20);
+  doc.setFontSize(9);
+  doc.setTextColor(167, 243, 208);
+  doc.text(
+    `Diakses oleh: ${actorLabel} (${viewerRole})  |  Tanggal: ${generatedDate}  |  Kelengkapan Terverifikasi: ${completenessPercent}% (${verifiedCount}/${totalCount})`,
+    14,
+    29
+  );
+  doc.setTextColor(253, 230, 138);
+  doc.setFontSize(7.8);
+  doc.text(
+    'DOKUMEN RAHASIA · SELURUH INFORMASI BERASAL DARI DOKUMEN ASLI YANG DIUNGGAH KE BRANKAS LEGAL',
+    14,
+    36
+  );
+
+  doc.setTextColor(15, 23, 42);
+  doc.setFontSize(8.5);
+  doc.text(
+    `Ringkasan Kesiapan Legalitas: ${uploadedCount} dari ${totalCount} kategori telah memiliki dokumen unggahan (${verifiedCount} Terverifikasi). Nomor akta, NIB, NPWP, dan perizinan hanya dicantumkan apabila berasal dari dokumen autentik yang diunggah.`,
+    14,
+    49,
+    { maxWidth: 182 }
+  );
+
+  autoTable(doc, {
+    startY: 58,
+    head: [
+      [
+        'No',
+        'Kategori Legalitas',
+        'Status',
+        'No. Dokumen & Penerbit (Asli)',
+        'Terbit / Berlaku',
+        'Catatan Pemeriksaan Legal',
+      ],
+    ],
+    body: docs.map((d) => [
+      String(d.orderNumber),
+      `${d.categoryTitle}\n(${d.confidentiality})`,
+      d.status,
+      d.fileName
+        ? `${d.documentNumber || 'Mengacu berkas terunggah'}\n${d.issuingAuthority || '-'}\nBerkas: ${d.fileName}`
+        : 'Belum ada dokumen asli diunggah',
+      d.issueDate || d.expiryDate
+        ? `Terbit: ${d.issueDate || '-'}\nBerlaku: ${d.expiryDate || 'Tidak dibatasi'}`
+        : '-',
+      d.legalReviewNote || '-',
+    ]),
+    theme: 'grid',
+    headStyles: { fillColor: navy, textColor: 255, fontSize: 7.4 },
+    bodyStyles: { fontSize: 7.0, valign: 'top' },
+    columnStyles: {
+      0: { cellWidth: 8, halign: 'center' },
+      1: { cellWidth: 36, fontStyle: 'bold' },
+      2: { cellWidth: 22 },
+      3: { cellWidth: 44 },
+      4: { cellWidth: 28 },
+      5: { cellWidth: 44 },
+    },
+  });
+
+  if (auditLogs.length > 0) {
+    const afterTableY =
+      (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8;
+    const startLogY = afterTableY > 235 ? (doc.addPage(), 18) : afterTableY;
+    doc.setFontSize(10);
+    doc.text('Riwayat Audit Aktivitas Dokumen (20 Aktivitas Terbaru)', 14, startLogY);
+
+    autoTable(doc, {
+      startY: startLogY + 3,
+      head: [['Waktu', 'Peran / Aktor', 'Aksi', 'Dokumen', 'Keterangan']],
+      body: auditLogs.slice(0, 20).map((log) => [
+        new Date(log.timestamp).toLocaleString('id-ID'),
+        `${log.actorLabel} (${log.actorRole})`,
+        log.action,
+        log.documentTitle,
+        log.detail,
+      ]),
+      theme: 'striped',
+      headStyles: { fillColor: emerald, textColor: 255, fontSize: 7.3 },
+      bodyStyles: { fontSize: 6.9 },
+    });
+  }
+
+  // Stamp subtle confidential footer watermark across all generated pages
+  const pageCount = doc.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+    doc.setFontSize(7.5);
+    doc.setTextColor(150, 40, 40);
+    doc.text(
+      `WATERMARK RAHASIA · ${viewerRole.toUpperCase()} (${actorLabel}) · ${generatedDate} · Hal ${i}/${pageCount}`,
+      14,
+      290
+    );
+  }
+
+  doc.save(`Foresyndo_Legal_Due_Diligence_${viewerRole}_${generatedDate}.pdf`);
+}
+

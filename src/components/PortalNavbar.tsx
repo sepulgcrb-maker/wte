@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FileCheck2, FileDown, Menu, PieChart, Presentation, Printer, Scale, Settings, X } from 'lucide-react';
+import { ExternalLink, FileCheck2, FileDown, Menu, PieChart, Presentation, Printer, Scale, Settings, ShieldCheck, X } from 'lucide-react';
 import type { CompanyProfile, PortalView } from '../types/project';
 
 interface PortalNavbarProps {
@@ -61,7 +61,7 @@ export function PortalNavbar({
                 src={company.logoImageUrl}
                 alt={company.logoText}
                 referrerPolicy="no-referrer"
-                className="h-7 w-7 rounded object-cover border border-white/20"
+                className="h-8 w-8 rounded-md object-contain bg-white p-0.5 border border-white/25"
               />
             ) : (
               <span className="inline-flex h-7 w-7 items-center justify-center rounded bg-emerald-600 text-xs font-bold tracking-tight text-white">
@@ -120,6 +120,15 @@ export function PortalNavbar({
             >
               Investor Deck
             </button>
+            <a
+              href="https://foresyndoglobalindonesia.my.id"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 hover:text-emerald-300 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer"
+            >
+              COMPANY PROFILE
+              <ExternalLink className="h-3.5 w-3.5 opacity-80" />
+            </a>
           </nav>
 
           {/* Zone 3: 1 Primary Action + Mobile Trigger */}
@@ -216,6 +225,27 @@ export function PortalNavbar({
                 <Presentation className="h-4 w-4" />
                 Investor Presentation
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onChangeView('legal');
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white/10 text-emerald-300 hover:bg-white/20 cursor-pointer"
+              >
+                <ShieldCheck className="h-4 w-4" />
+                Corporate Legal &amp; Due Diligence
+              </button>
+              <a
+                href="https://foresyndoglobalindonesia.my.id"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white/10 text-emerald-300 hover:bg-white/20 cursor-pointer"
+              >
+                <ExternalLink className="h-4 w-4" />
+                COMPANY PROFILE
+              </a>
               <button
                 type="button"
                 onClick={() => {
@@ -317,12 +347,33 @@ export function PortalNavbar({
             </button>
             <button
               type="button"
+              onClick={() => onChangeView(activeView === 'legal' ? 'portal' : 'legal')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeView === 'legal'
+                  ? 'border-emerald-600 bg-emerald-600 text-white'
+                  : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+              }`}
+            >
+              <ShieldCheck className={`h-3.5 w-3.5 ${activeView === 'legal' ? 'text-white' : 'text-emerald-600'}`} />
+              {activeView === 'legal' ? 'Kembali ke Portal' : 'Corporate Legal'}
+            </button>
+            <button
+              type="button"
               onClick={onPrintProposal}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Printer className="h-3.5 w-3.5 text-slate-600" />
               Print Proposal
             </button>
+            <a
+              href="https://foresyndoglobalindonesia.my.id"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <ExternalLink className="h-3.5 w-3.5 text-emerald-600" />
+              COMPANY PROFILE
+            </a>
             <button
               type="button"
               onClick={() => onChangeView(activeView === 'admin' ? 'portal' : 'admin')}

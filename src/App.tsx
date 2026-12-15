@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AdminPanelView } from './components/AdminPanelView';
 import { CooperationImpactRoadmapContact } from './components/CooperationImpactRoadmapContact';
+import { CorporateLegalView } from './components/CorporateLegalView';
 import { HeroAndOverview } from './components/HeroAndOverview';
 import { InvestmentAndFinancialDashboard } from './components/InvestmentAndFinancialDashboard';
 import { InvestorPresentationView } from './components/InvestorPresentationView';
@@ -18,6 +19,8 @@ export default function App() {
   const [config, setConfig] = useState<ProjectConfig>(DEFAULT_PROJECT_CONFIG);
   const [activeView, setActiveView] = useState<PortalView>('portal');
   const [loadingConfig, setLoadingConfig] = useState(true);
+  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [legalToken, setLegalToken] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -150,9 +153,24 @@ export default function App() {
           />
         )}
 
+        {activeView === 'legal' && (
+          <CorporateLegalView
+            config={config}
+            adminToken={adminToken}
+            legalToken={legalToken}
+            onLegalTokenChange={setLegalToken}
+            onBackToPortal={() => {
+              setActiveView('portal');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
+
         {activeView === 'admin' && (
           <AdminPanelView
             config={config}
+            adminToken={adminToken}
+            onAdminTokenChange={setAdminToken}
             onConfigSaved={(updated) => setConfig(updated)}
             onBackToPortal={() => {
               setActiveView('portal');
@@ -167,9 +185,18 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid md:grid-cols-12 gap-8 pb-10 border-b border-white/10">
             <div className="md:col-span-5 space-y-3">
-              <p className="font-display font-bold text-lg text-white">
-                FORESYNDO WTE 300 TPD – INVESTMENT PROJECT PORTAL
-              </p>
+              <div className="flex items-center gap-3">
+                {config.company.logoImageUrl && (
+                  <img
+                    src={config.company.logoImageUrl}
+                    alt={config.company.companyName}
+                    className="h-9 w-9 rounded-md object-contain bg-white p-0.5 border border-white/20 shrink-0"
+                  />
+                )}
+                <p className="font-display font-bold text-lg text-white">
+                  FORESYNDO WTE 300 TPD – INVESTMENT PROJECT PORTAL
+                </p>
+              </div>
               <p className="text-xs text-slate-400 leading-relaxed">
                 {config.company.companyName} · {config.company.headquarters}. Media proposal digital
                 resmi untuk presentasi kepada Pemerintah Daerah, BUMD, dan investor infrastruktur energi.
@@ -248,6 +275,24 @@ export default function App() {
               >
                 Investor Presentation
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveView('legal');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="block text-left text-emerald-300 hover:text-emerald-200 cursor-pointer"
+              >
+                Corporate Legal &amp; Due Diligence
+              </button>
+              <a
+                href="https://foresyndoglobalindonesia.my.id"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block text-left text-emerald-300 hover:text-emerald-200 cursor-pointer"
+              >
+                COMPANY PROFILE
+              </a>
               <button
                 type="button"
                 onClick={() => {
