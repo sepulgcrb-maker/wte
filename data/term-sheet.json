@@ -1,0 +1,145 @@
+{
+  "documentNumber": "TS-FGI-WTE300-2026/001",
+  "documentDate": "2026-12-14",
+  "status": "Draft",
+  "machineDiscountPercent": 5,
+  "capitalItems": [
+    {
+      "id": "cap_machinery",
+      "label": "Pengadaan Mesin dan Peralatan WTE (OGB setelah diskon 5%)",
+      "scope": "Lini pemilahan OGB, reaktor Anaerobic Digestion, sistem upgrading CBG, dan unit RDF.",
+      "amount": 289557924250,
+      "bindingType": "Non-Binding (Indikatif)"
+    },
+    {
+      "id": "cap_civil",
+      "label": "Konstruksi Sipil, Infrastruktur, Armada (40 Unit), Engineering & Contingency",
+      "scope": "Pekerjaan sipil gedung pabrik, utilitas, armada 40 compactor truck, engineering/perizinan, serta contingency 10%.",
+      "amount": 206811203925.25,
+      "bindingType": "Non-Binding (Indikatif)"
+    },
+    {
+      "id": "cap_wc",
+      "label": "Modal Kerja Proyek (12 Bulan Operasional)",
+      "scope": "Cadangan modal kerja operasional pabrik dan armada untuk menjamin kesinambungan layanan tahun pertama.",
+      "amount": 38414137727.5,
+      "bindingType": "Non-Binding (Indikatif)"
+    }
+  ],
+  "tranches": [
+    {
+      "id": "tr_1",
+      "trancheName": "Tahap 1 — Pendirian/Penyesuaian SPV & Uang Muka Mesin",
+      "milestoneTrigger": "Penandatanganan Shareholders Agreement (SHA), PKS Pemda, dan Financial Close",
+      "allocationPercent": 30,
+      "targetTimeline": "Bulan 1–2 Pasca Financial Close"
+    },
+    {
+      "id": "tr_2",
+      "trancheName": "Tahap 2 — Pekerjaan Konstruksi Sipil & Pengapalan Mesin OGB",
+      "milestoneTrigger": "Terbitnya Izin Mendirikan/PBG, kesiapan lahan, dan pengiriman mesin utama",
+      "allocationPercent": 40,
+      "targetTimeline": "Bulan 3–8 Konstruksi"
+    },
+    {
+      "id": "tr_3",
+      "trancheName": "Tahap 3 — Pengadaan Armada (40 Unit) & Instalasi Mekanikal-Elektrikal",
+      "milestoneTrigger": "Penyelesaian struktur sipil utama dan verifikasi progres instalasi pabrik",
+      "allocationPercent": 20,
+      "targetTimeline": "Bulan 9–12 Instalasi"
+    },
+    {
+      "id": "tr_4",
+      "trancheName": "Tahap 4 — Commissioning & Setoran Modal Kerja Awal (12 Bulan)",
+      "milestoneTrigger": "Uji fungsi (commissioning) dan kesiapan Commercial Operation Date (COD)",
+      "allocationPercent": 10,
+      "targetTimeline": "Pra-COD"
+    }
+  ],
+  "stages": [
+    {
+      "step": 1,
+      "title": "Penandatanganan NDA",
+      "description": "Perjanjian kerahasiaan data teknis, finansial, dan komersial antar para pihak.",
+      "completed": true
+    },
+    {
+      "step": 2,
+      "title": "Penandatanganan Term Sheet",
+      "description": "Kesepakatan awal struktur kepemilikan SPV, kontribusi modal, dan parameter proyek.",
+      "completed": false
+    },
+    {
+      "step": 3,
+      "title": "Due diligence teknis, hukum, dan finansial",
+      "description": "Validasi neraca massa feedstock, kajian hukum perizinan, dan audit model keuangan.",
+      "completed": false
+    },
+    {
+      "step": 4,
+      "title": "Persetujuan prinsip para pihak",
+      "description": "Persetujuan internal komite investasi, direksi/komisaris, dan pemerintah daerah.",
+      "completed": false
+    },
+    {
+      "step": 5,
+      "title": "Penandatanganan Shareholders Agreement",
+      "description": "Perjanjian definitif pemegang saham yang mengatur tata kelola, hak suara, dan dividen.",
+      "completed": false
+    },
+    {
+      "step": 6,
+      "title": "Pendirian atau penyesuaian SPV",
+      "description": "Pengesahan akta badan hukum SPV dengan komposisi BUMD 8%, Investor 62%, Developer 30%.",
+      "completed": false
+    },
+    {
+      "step": 7,
+      "title": "Penandatanganan perjanjian kerja sama dengan Pemda",
+      "description": "Kontrak layanan pengolahan (tipping fee) dan jasa angkut Pemda secara terpisah.",
+      "completed": false
+    },
+    {
+      "step": 8,
+      "title": "Financial Close dan pelaksanaan proyek",
+      "description": "Pemenuhan syarat pencairan modal Tahap 1 dan dimulainya pengadaan serta konstruksi.",
+      "completed": false
+    }
+  ],
+  "approvals": [
+    {
+      "partyId": "bumd",
+      "partyTitle": "PIHAK I — BUMD / MITRA PEMERINTAH DAERAH (8% Saham Permanen)",
+      "sharePercent": 8,
+      "approvalStatus": "Menunggu Tinjauan",
+      "signatoryName": "",
+      "signatoryTitle": "Direktur Utama BUMD",
+      "entityName": "BUMD Mitra Pemerintah Daerah",
+      "signedDate": "",
+      "remarks": "Menunggu persetujuan prinsip dan telaah tata kelola daerah."
+    },
+    {
+      "partyId": "investor",
+      "partyTitle": "PIHAK II — INVESTOR (62% Saham Permanen)",
+      "sharePercent": 62,
+      "approvalStatus": "Menunggu Tinjauan",
+      "signatoryName": "",
+      "signatoryTitle": "Managing Partner / Investment Director",
+      "entityName": "Konsorsium / Entitas Investor",
+      "signedDate": "",
+      "remarks": "Tunduk pada hasil uji tuntas teknis, hukum, dan finansial."
+    },
+    {
+      "partyId": "developer",
+      "partyTitle": "PIHAK III — DEVELOPER (30% Saham Permanen)",
+      "sharePercent": 30,
+      "approvalStatus": "Disetujui Secara Prinsip",
+      "signatoryName": "Direksi PT. Foresyndo Global Indonesia",
+      "signatoryTitle": "Direktur Pengembangan Proyek",
+      "entityName": "PT. FORESYNDO GLOBAL INDONESIA",
+      "signedDate": "2026-12-14",
+      "remarks": "Siap memfasilitasi due diligence teknis dan penyusunan perjanjian definitif."
+    }
+  ],
+  "updatedAt": "2026-12-15T06:54:39.377Z"
+}

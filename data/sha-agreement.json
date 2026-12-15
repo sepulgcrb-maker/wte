@@ -1,0 +1,224 @@
+{
+  "documentNumber": "SHA-FGI-WTE300-2026/001",
+  "documentDate": "2026-12-14",
+  "spvName": "PT. FORESYNDO ENERGI TERBARUKAN (SPV WTE 300 TPD)",
+  "status": "Draft",
+  "parties": [
+    {
+      "partyId": "investor",
+      "partyLabel": "PIHAK PERTAMA — INVESTOR (Pemegang Saham Mayoritas 62%)",
+      "sharePercent": 62,
+      "entityName": "[Nama Entitas / Konsorsium Investor]",
+      "legalBasisOrRegNumber": "[NIB / Akta Pendirian & SK Kemenkumham Investor]",
+      "domicileAddress": "[Alamat Resmi Domisili Hukum Investor]",
+      "signatoryName": "",
+      "signatoryTitle": "Managing Partner / Direktur Utama",
+      "approvalStatus": "Menunggu Tinjauan",
+      "signedDate": "",
+      "remarks": "Identitas badan hukum final menunggu penutupan uji tuntas dan konfirmasi SPV."
+    },
+    {
+      "partyId": "developer",
+      "partyLabel": "PIHAK KEDUA — DEVELOPER (30% Saham Permanen)",
+      "sharePercent": 30,
+      "entityName": "PT. FORESYNDO GLOBAL INDONESIA",
+      "legalBasisOrRegNumber": "Akta Perseroan & NIB Developer (Terdaftar)",
+      "domicileAddress": "Jakarta, Indonesia",
+      "signatoryName": "Direksi PT. Foresyndo Global Indonesia",
+      "signatoryTitle": "Direktur Utama",
+      "approvalStatus": "Disetujui Secara Prinsip",
+      "signedDate": "2026-12-14",
+      "remarks": "Konsisten dengan Term Sheet; siap disesuaikan pasca finalisasi akta SPV."
+    },
+    {
+      "partyId": "bumd",
+      "partyLabel": "PIHAK KETIGA — BUMD / MITRA PEMDA (8% Saham Permanen)",
+      "sharePercent": 8,
+      "entityName": "[Nama Resmi Badan Usaha Milik Daerah]",
+      "legalBasisOrRegNumber": "[Perda Pembentukan BUMD / Akta & NIB BUMD]",
+      "domicileAddress": "[Alamat Resmi BUMD di Wilayah Proyek]",
+      "signatoryName": "",
+      "signatoryTitle": "Direktur Utama BUMD",
+      "approvalStatus": "Menunggu Tinjauan",
+      "signedDate": "",
+      "remarks": "Menunggu persetujuan DPRD/Kepala Daerah dan telaah Biro Hukum Pemda."
+    }
+  ],
+  "clauses": [
+    {
+      "articleNumber": 1,
+      "title": "Identitas dan Kedudukan Para Pemegang Saham",
+      "reviewFlag": "Perlu Pemeriksaan Hukum",
+      "legalReviewNote": "[PERLU PEMERIKSAAN HUKUM] Verifikasi akta pendirian, SK Kemenkumham, NIB, NPWP, dan kewenangan bertindak penandatangan masing-masing pihak (termasuk Perda penyertaan modal untuk BUMD).",
+      "consistencyRef": "Term Sheet · Anggaran Dasar SPV · PKS Pemda",
+      "paragraphs": [
+        "1.1. Perjanjian Pemegang Saham (Shareholders Agreement / \"SHA\") ini dibuat dan ditandatangani oleh dan antara: (a) Investor sebagai pemegang 62% saham SPV; (b) PT. Foresyndo Global Indonesia selaku Developer pemegang 30% saham SPV; dan (c) BUMD selaku mitra strategis Pemerintah Daerah pemegang 8% saham SPV.",
+        "1.2. Para Pihak mendirikan atau menyesuaikan Perseroan Terbatas khusus proyek (Special Purpose Vehicle / \"SPV\") berdasarkan hukum Republik Indonesia untuk melaksanakan Proyek Integrated Waste to Energy berkapasitas 300 TPD dengan masa operasi 330 hari/tahun.",
+        "1.3. Kedudukan dan peran operasional masing-masing pihak dalam SPV diselaraskan dengan Perjanjian Kerja Sama (PKS) Pemerintah Daerah mengenai pemisahan layanan jasa angkut Pemda (Rp230.000/ton) dan tipping fee pengolahan (Rp600.000/ton)."
+      ]
+    },
+    {
+      "articleNumber": 2,
+      "title": "Kepemilikan Saham Permanen",
+      "reviewFlag": "Selaras Term Sheet",
+      "legalReviewNote": "Struktur permanen 62% Investor, 30% Developer, dan 8% BUMD mengunci kesepakatan pokok Term Sheet dan wajib dicantumkan dalam Anggaran Dasar SPV.",
+      "consistencyRef": "Term Sheet Pasal A · Anggaran Dasar SPV",
+      "paragraphs": [
+        "2.1. Komposisi kepemilikan saham SPV bersifat permanen sepanjang masa proyek dan konsesi dengan rasio tetap: Investor 62% (enam puluh dua persen), Developer PT. Foresyndo Global Indonesia 30% (tiga puluh persen), dan BUMD 8% (delapan persen), sehingga total mencapai 100%.",
+        "2.2. Perubahan terhadap komposisi kepemilikan saham permanen tidak dapat dilakukan secara sepihak dan hanya sah apabila disetujui secara tertulis oleh seluruh Pemegang Saham (100% suara) melalui RUPS Luar Biasa serta dituangkan dalam perubahan Anggaran Dasar SPV."
+      ]
+    },
+    {
+      "articleNumber": 3,
+      "title": "Hak dan Kewajiban Pemegang Saham",
+      "reviewFlag": "Perlu Negosiasi & Pemeriksaan Hukum",
+      "legalReviewNote": "[PERLU NEGOSIASI & PEMERIKSAAN HUKUM] Perincian batas tanggung jawab penyediaan lahan, jaminan pasokan sampah 300 TPD dalam PKS Pemda, dan mekanisme kompensasi apabila pasokan di bawah minimum perlu diselaraskan dengan Biro Hukum Pemda.",
+      "consistencyRef": "Term Sheet Pasal E · PKS Pemda",
+      "paragraphs": [
+        "3.1. Investor berhak atas pengendalian mayoritas strategis sesuai porsi 62% dan penerimaan dividen proporsional, serta berkewajiban menyediakan pendanaan modal proyek sesuai jadwal tranche yang disepakati hingga Commercial Operation Date (COD).",
+        "3.2. Developer (PT. Foresyndo Global Indonesia) berhak atas hak pengelolaan pengembangan teknis-komersial dan dividen 30%, serta berkewajiban memimpin koordinasi teknologi WTE (OGB, Anaerobic Digestion, CBG, RDF), pengawasan EPC, dan persiapan operasi komersial.",
+        "3.3. BUMD berhak atas akses informasi tata kelola, hak pengawasan kepatuhan layanan daerah, dan dividen 8%, serta berkewajiban memfasilitasi koordinasi kelembagaan Pemerintah Daerah, kelancaran PKS Pemda, dan sinkronisasi perizinan daerah."
+      ]
+    },
+    {
+      "articleNumber": 4,
+      "title": "Kontribusi Modal dan Kewajiban Pendanaan",
+      "reviewFlag": "Perlu Negosiasi",
+      "legalReviewNote": "[PERLU NEGOSIASI] Nilai final CAPEX indikatif (Rp534,78 Miliar termasuk modal kerja 12 bulan), jadwal pencairan 4 tranche, serta mekanisme pembiayaan tambahan (debt vs shareholder loan) harus difinalisasi sebelum Financial Close.",
+      "consistencyRef": "Term Sheet Pasal B · Model Finansial Portal",
+      "paragraphs": [
+        "4.1. Investor berkomitmen menyetorkan dana modal untuk pengadaan mesin dan peralatan WTE, pekerjaan konstruksi sipil dan infrastruktur, armada operasional (40 unit compactor truck), biaya engineering/perizinan, serta modal kerja proyek 12 bulan sesuai total nilai indikatif pada Term Sheet dan hasil due diligence final.",
+        "4.2. Penyetoran modal dilakukan secara bertahap (4 Tranche) berdasarkan pemenuhan Conditions Precedent: (i) Pendirian SPV & PKS Pemda (30%); (ii) Konstruksi Sipil & Pengapalan Mesin (40%); (iii) Armada & Instalasi Mekanikal-Elektrikal (20%); dan (iv) Commissioning & Modal Kerja Pra-COD (10%).",
+        "4.3. Kebutuhan pembiayaan utang pihak ketiga atau jaminan korporasi hanya dapat dilakukan oleh SPV berdasarkan persetujuan tertulis Reserved Matters."
+      ]
+    },
+    {
+      "articleNumber": 5,
+      "title": "Tata Kelola SPV",
+      "reviewFlag": "Perlu Pemeriksaan Hukum",
+      "legalReviewNote": "[PERLU PEMERIKSAAN HUKUM] Kesesuaian struktur tata kelola SPV dengan UU No. 40 Tahun 2007 tentang Perseroan Terbatas, peraturan BUMD/keuangan daerah, dan Anggaran Dasar SPV.",
+      "consistencyRef": "Anggaran Dasar SPV · UU PT No. 40/2007",
+      "paragraphs": [
+        "5.1. SPV dikelola berdasarkan prinsip Good Corporate Governance (GCG), transparansi, akuntabilitas, dan kepatuhan penuh terhadap Undang-Undang Perseroan Terbatas serta regulasi lingkungan hidup dan energi terbarukan.",
+        "5.2. Anggaran Dasar SPV wajib merefleksikan seluruh ketentuan tata kelola dalam SHA ini. Apabila terdapat perbedaan penafsiran antara Anggaran Dasar dan SHA, sepanjang diperbolehkan hukum Indonesia, Para Pihak wajib segera menyesuaikan Anggaran Dasar agar selaras dengan SHA."
+      ]
+    },
+    {
+      "articleNumber": 6,
+      "title": "Pengangkatan Direksi dan Komisaris",
+      "reviewFlag": "Perlu Negosiasi",
+      "legalReviewNote": "[PERLU NEGOSIASI] Jumlah tepat anggota Direksi dan Dewan Komisaris, penunjukan Direktur Utama vs Direktur Keuangan/Operasional, serta hak nominasi kursi Komisaris bagi BUMD (8%) perlu ditetapkan secara final.",
+      "consistencyRef": "Term Sheet Pasal E · Anggaran Dasar SPV",
+      "paragraphs": [
+        "6.1. Susunan Direksi SPV dinominasikan secara berimbang berdasarkan kompetensi proyek: Investor berhak menominasikan Direktur Keuangan dan representasi manajemen mayoritas, sedangkan Developer menominasikan Direktur Operasional/Teknis dan komersial proyek sesuai pembagian peran eksekutif.",
+        "6.2. Dewan Komisaris terdiri atas perwakilan Investor (Komisaris Utama dan anggota), perwakilan Developer (1 Komisaris), serta perwakilan BUMD (1 Komisaris) guna menjamin pengawasan kepentingan daerah, investor, dan developer secara proporsional.",
+        "6.3. Pengangkatan, pemberhentian, dan remunerasi Direksi dan Dewan Komisaris ditetapkan melalui keputusan RUPS sesuai Anggaran Dasar SPV."
+      ]
+    },
+    {
+      "articleNumber": 7,
+      "title": "Hak Suara dan Reserved Matters",
+      "reviewFlag": "Perlu Negosiasi & Pemeriksaan Hukum",
+      "legalReviewNote": "[PERLU NEGOSIASI & PEMERIKSAAN HUKUM] Daftar lengkap Reserved Matters serta ambang batas kuorum (misalnya persetujuan bulat 100% vs supermajority ≥75% dengan hak veto protektif BUMD dan Developer) perlu dirumuskan secara tegas oleh konsultan hukum.",
+      "consistencyRef": "Term Sheet Pasal E · Anggaran Dasar SPV",
+      "paragraphs": [
+        "7.1. Keputusan operasional biasa dalam RUPS diambil berdasarkan suara terbanyak sederhana (>50%) sesuai kepemilikan saham (satu saham satu suara), kecuali untuk hal-hal strategis yang ditetapkan sebagai Reserved Matters.",
+        "7.2. Tindakan berikut merupakan Reserved Matters yang wajib memperoleh persetujuan tertulis dari Investor, Developer, dan BUMD (atau kuorum khusus sesuai kesepakatan akhir): (a) perubahan Anggaran Dasar & struktur modal SPV; (b) penerbitan saham baru; (c) penjualan atau penjaminan aset utama pabrik WTE; (d) pengubahan ketentuan PKS Pemda atau tarif tipping fee; (e) pengajuan pinjaman di atas ambang batas tertentu; dan (f) pembubaran atau penggabungan SPV."
+      ]
+    },
+    {
+      "articleNumber": 8,
+      "title": "Kebijakan Dividen 60% dan Laba Ditahan 40%",
+      "reviewFlag": "Selaras Term Sheet",
+      "legalReviewNote": "Formulasi pembagian dividen 60% dan laba ditahan 40% telah selaras dengan Term Sheet dan modul Shareholders & Dividend Distribution, tunduk pada verifikasi cadangan wajib Pasal 70 UU PT.",
+      "consistencyRef": "Term Sheet Pasal C · Modul Shareholders & Dividend · UU PT Pasal 70-71",
+      "paragraphs": [
+        "8.1. Dari setiap Laba Bersih yang Tersedia untuk Dibagikan (Distributable Net Profit) setiap tahun buku setelah memenuhi cadangan wajib undang-undang perseroan, kewajiban perpajakan, dan kewajiban kontraktual perusahaan, SPV mengalokasikan 60% (enam puluh persen) sebagai Dividen Pemegang Saham dan 40% (empat puluh persen) sebagai Laba Ditahan (Retained Earnings).",
+        "8.2. Alokasi Dividen (60% laba bersih) dibagikan secara proporsional kepada para pemegang saham: Investor menerima 62% dari total dividen, Developer menerima 30% dari total dividen, dan BUMD menerima 8% dari total dividen.",
+        "8.3. Dana ditahan (40%) dicatat sebagai ekuitas ditahan SPV untuk penguatan permodalan, pemeliharaan modal (major overhaul), dan cadangan risiko operasional, dan tidak diperlakukan sebagai pendapatan atau dividen pemegang saham. Seluruh distribusi dividen wajib disahkan melalui RUPS Tahunan."
+      ]
+    },
+    {
+      "articleNumber": 9,
+      "title": "Larangan Pengenceran Saham Tanpa Persetujuan",
+      "reviewFlag": "Perlu Pemeriksaan Hukum",
+      "legalReviewNote": "[PERLU PEMERIKSAAN HUKUM] Klausul anti-dilusi dan perlindungan saham permanen BUMD (8%) serta Developer (30%) terhadap hak memesan efek terlebih dahulu (HMETD/pre-emptive rights) harus disesuaikan dengan Pasal 43 UU PT.",
+      "consistencyRef": "Term Sheet Pasal A & E · Anggaran Dasar SPV",
+      "paragraphs": [
+        "9.1. Tidak ada Pemegang Saham yang dapat terdilusi persentase kepemilikan saham permanennya (62% Investor, 30% Developer, 8% BUMD) melalui penerbitan saham baru, konversi utang menjadi saham, atau restrukturisasi modal tanpa persetujuan tertulis terlebih dahulu dari seluruh Pemegang Saham.",
+        "9.2. Dalam hal RUPS menyetujui peningkatan modal dasar dan disetor di masa mendatang, setiap Pemegang Saham memiliki hak memesan efek terlebih dahulu (pre-emptive right) secara proporsional untuk mempertahankan rasio 62% : 30% : 8%, atau mekanisme perlindungan anti-dilusi lain yang disepakati bersama."
+      ]
+    },
+    {
+      "articleNumber": 10,
+      "title": "Pengalihan Saham dan Mekanisme Exit",
+      "reviewFlag": "Perlu Negosiasi & Pemeriksaan Hukum",
+      "legalReviewNote": "[PERLU NEGOSIASI & PEMERIKSAAN HUKUM] Periode lock-up saham (misalnya 3–5 tahun pasca COD), formula valuasi harga wajar (DCF/Fair Market Value), serta pembatasan pengalihan kepada pihak ketiga tanpa persetujuan Pemda dalam PKS harus dinegosiasikan.",
+      "consistencyRef": "Term Sheet Pasal E · PKS Pemda · Anggaran Dasar SPV",
+      "paragraphs": [
+        "10.1. Para Pemegang Saham sepakat memberlakukan masa larangan pengalihan saham (lock-up period) sejak pendirian SPV hingga proyek mencapai operasi komersial stabil (COD + periode yang disepakati dalam perjanjian final), kecuali pengalihan kepada afiliasi terkendali dengan tetap mempertahankan kewajiban penuh dalam SHA.",
+        "10.2. Setiap rencana pengalihan saham setelah masa lock-up wajib terlebih dahulu ditawarkan secara tertulis kepada Pemegang Saham lainnya sesuai Hak Penolakan Pertama (Right of First Refusal / ROFR) secara proporsional, serta memperhatikan persetujuan Pemerintah Daerah apabila dipersyaratkan dalam PKS Pemda.",
+        "10.3. Ketentuan Tag-Along Right (hak ikut menjual bagi pemegang saham minoritas BUMD 8% dan Developer 30%) dan syarat khusus Drag-Along Right serta mekanisme exit strategis akan diatur rinci setelah evaluasi hukum bersama."
+      ]
+    },
+    {
+      "articleNumber": 11,
+      "title": "Wanprestasi dan Kegagalan Memenuhi Komitmen Modal",
+      "reviewFlag": "Perlu Negosiasi & Pemeriksaan Hukum",
+      "legalReviewNote": "[PERLU NEGOSIASI & PEMERIKSAAN HUKUM] Masa tenggang perbaikan (cure period, mis. 30–60 hari), denda keterlambatan penyetoran modal tranche, serta opsi penggantian investor atau penyesuaian hak suara saat default memerlukan tinjauan hukum mendalam.",
+      "consistencyRef": "Term Sheet Pasal B & E · Anggaran Dasar SPV",
+      "paragraphs": [
+        "11.1. Peristiwa Wanprestasi (Event of Default) terjadi apabila salah satu Pemegang Saham gagal menyetorkan kewajiban modal sesuai jadwal tranche, melanggar Reserved Matters atau kewajiban utama PKS Pemda, atau dinyatakan pailit/dilikuidasi.",
+        "11.2. Pihak yang melakukan wanprestasi diberikan pemberitahuan tertulis dan masa tenggang perbaikan (cure period) sebelum pihak tidak wanprestasi berhak menempuh pemulihan kontraktual, penangguhan hak suara atau hak dividen tertunda, maupun opsi pembelian saham pihak wanprestasi sesuai mekanisme valuasi independen."
+      ]
+    },
+    {
+      "articleNumber": 12,
+      "title": "Audit dan Transparansi Keuangan",
+      "reviewFlag": "Selaras Term Sheet",
+      "legalReviewNote": "Kewajiban audit KAP independen, pelaporan kuartalan, dan pemisahan pembukuan jasa angkut Pemda (Rp230.000/ton) serta tipping fee (Rp600.000/ton) selaras dengan Term Sheet dan standar akuntabilitas BUMD.",
+      "consistencyRef": "Term Sheet Pasal D & E · PKS Pemda",
+      "paragraphs": [
+        "12.1. Laporan keuangan tahunan SPV wajib diaudit oleh Kantor Akuntan Publik (KAP) independen yang terdaftar di OJK/Kemenkeu dan disetujui oleh RUPS.",
+        "12.2. Direksi wajib menyampaikan laporan operasional, neraca massa pengolahan (300 TPD), laporan arus kas, serta pemisahan pencatatan pendapatan Jasa Pelayanan Pemda (Rp230.000/ton) dan Tipping Fee (Rp600.000/ton) secara bulanan/kuartalan kepada seluruh Pemegang Saham.",
+        "12.3. BUMD, Investor, dan Developer berhak melakukan pemeriksaan dokumen pembukuan atau audit khusus dengan pemberitahuan wajar guna memastikan transparansi penuh."
+      ]
+    },
+    {
+      "articleNumber": 13,
+      "title": "Kerahasiaan",
+      "reviewFlag": "Selaras Term Sheet",
+      "legalReviewNote": "Mengikat sejak NDA ditandatangani (Tahap 1) dan dilanjutkan secara penuh dalam SHA, dengan pengecualian keterbukaan informasi wajib kepada regulator/DPRD sesuai peraturan perundang-undangan.",
+      "consistencyRef": "NDA (Tahap 1) · Term Sheet Pasal E",
+      "paragraphs": [
+        "13.1. Para Pihak wajib menjaga kerahasiaan seluruh informasi teknis mesin OGB, desain reaktor Anaerobic Digestion, model keuangan, ketentuan komersial offtake CBG/RDF, dan isi SHA ini selama berlakunya perjanjian serta tetap berlaku untuk jangka waktu 3 (tiga) tahun setelah pengakhiran.",
+        "13.2. Pengungkapan hanya diperbolehkan kepada penasihat hukum/keuangan di bawah kewajiban kerahasiaan, lembaga pembiayaan proyek, atau instansi pemerintah/legislatif apabila diwajibkan oleh ketentuan peraturan perundang-undangan."
+      ]
+    },
+    {
+      "articleNumber": 14,
+      "title": "Deadlock dan Penyelesaian Sengketa",
+      "reviewFlag": "Perlu Negosiasi & Pemeriksaan Hukum",
+      "legalReviewNote": "[PERLU NEGOSIASI & PEMERIKSAAN HUKUM] Mekanisme eskalasi kebuntuan (cooling-off & mediasi pimpinan puncak) dan pemilihan forum arbitrase BANI vs Pengadilan Negeri perlu disepakati secara final oleh ketiga pihak termasuk BUMD.",
+      "consistencyRef": "Term Sheet Pasal E · PKS Pemda",
+      "paragraphs": [
+        "14.1. Apabila terjadi kebuntuan pengambilan keputusan (Deadlock) atas Reserved Matters dalam dua kali RUPS berturut-turut, permasalahan wajib dieskalasikan kepada pimpinan puncak masing-masing Pemegang Saham selama 30 (tiga puluh) hari kalender untuk mencapai penyelesaian musyawarah.",
+        "14.2. Selama proses penyelesaian deadlock atau sengketa berlangsung, seluruh Para Pihak wajib menjamin kesinambungan operasional fasilitas WTE 300 TPD dan pemenuhan layanan publik dalam PKS Pemda agar tidak terhenti.",
+        "14.3. Setiap sengketa yang tidak dapat diselesaikan melalui musyawarah dalam 30 hari kalender diselesaikan secara final dan mengikat melalui Badan Arbitrase Nasional Indonesia (BANI) di Jakarta menurut hukum Republik Indonesia."
+      ]
+    },
+    {
+      "articleNumber": 15,
+      "title": "Jangka Waktu dan Pengakhiran Perjanjian",
+      "reviewFlag": "Perlu Negosiasi & Pemeriksaan Hukum",
+      "legalReviewNote": "[PERLU NEGOSIASI & PEMERIKSAAN HUKUM] Penyelarasan jangka waktu SHA (min. 20 tahun masa proyek + masa perpanjangan) dengan masa konsesi PKS Pemerintah Daerah dan ketentuan likuidasi atau serah terima aset (BOT/BOO) di akhir masa kerja sama.",
+      "consistencyRef": "PKS Pemda · Model Finansial 20 Tahun · Anggaran Dasar SPV",
+      "paragraphs": [
+        "15.1. SHA ini mulai berlaku sejak tanggal penandatanganan oleh seluruh Para Pihak dan tetap berlaku penuh sepanjang berjalannya SPV dan masa kerja sama proyek (proyeksi dasar 20 tahun operasi serta perpanjangannya sesuai PKS Pemda), kecuali diakhiri lebih awal berdasarkan kesepakatan tertulis seluruh Pemegang Saham atau apabila salah satu pihak tidak lagi memiliki saham secara sah.",
+        "15.2. Ketentuan mengenai Kerahasiaan (Pasal 13), Penyelesaian Sengketa (Pasal 14), serta kewajiban keuangan yang belum diselesaikan tetap berlaku meskipun SHA ini berakhir.",
+        "15.3. Dokumen rancangan ini masih bersifat kesepakatan konseptual awal dan penandatanganan final tunduk pada pemeriksaan hukum lengkap, finalisasi Anggaran Dasar SPV, dan penandatanganan PKS Pemda."
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-15T07:19:25.439Z"
+}

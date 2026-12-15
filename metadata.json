@@ -1,0 +1,6 @@
+{
+  "name": "FORESYNDO WTE 300 TPD – Investment Project Portal",
+  "description": "Integrated Waste-to-Energy (WTE) 300 TPD Investment Proposal, Interactive Financial Dashboard, Simulator & Partnership Portal by PT Foresyndo Global Indonesia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
