@@ -72,6 +72,23 @@ async function seedVercelDataOnce(): Promise<void> {
           // Ignore missing seed file or already-initialized /tmp file
         }
       }
+      try {
+        const seedVaultDir = path.join(SEED_DATA_DIR, 'legal-vault');
+        const vaultFiles = await fs.readdir(seedVaultDir);
+        for (const vf of vaultFiles) {
+          const safeName = path.basename(vf);
+          const srcVaultPath = path.join(seedVaultDir, safeName);
+          const destVaultPath = path.join(LEGAL_VAULT_DIR, safeName);
+          try {
+            const bin = await fs.readFile(srcVaultPath);
+            await fs.writeFile(destVaultPath, bin, { flag: 'wx' });
+          } catch {
+            // Ignore already-seeded or unreadable file
+          }
+        }
+      } catch {
+        // Ignore if no bundled legal-vault directory
+      }
     })();
   }
   await vercelSeedPromise;

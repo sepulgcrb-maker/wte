@@ -1036,7 +1036,7 @@ export function InvestmentAndFinancialDashboard({
               </div>
             </div>
 
-            <div className="overflow-x-auto max-h-[520px]">
+            <div className="overflow-auto max-h-[460px] cashflow-scrollbar">
               <table className="w-full text-xs sm:text-sm">
                 <thead className="bg-navy-900 text-white sticky top-0 z-10">
                   <tr>

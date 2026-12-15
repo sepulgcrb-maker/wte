@@ -1,0 +1,193 @@
+[
+  {
+    "id": "legal_akta_pendirian",
+    "orderNumber": 1,
+    "categoryTitle": "Akta Pendirian Perusahaan",
+    "description": "Salinan autentik Akta Notaris pendirian PT. Foresyndo Global Indonesia.",
+    "status": "Terverifikasi",
+    "confidentiality": "Sangat Rahasia (Watermarked)",
+    "allowedViewRoles": [
+      "Admin",
+      "BUMD",
+      "Investor",
+      "Developer"
+    ],
+    "allowedDownloadRoles": [
+      "Admin",
+      "Investor",
+      "Developer"
+    ],
+    "documentNumber": "Akta No. 15",
+    "issuingAuthority": "Notaris Lia Kumala Dewi, S.H., M.Kn. (Kabupaten Bandung)",
+    "issueDate": "2022-10-26",
+    "expiryDate": "",
+    "legalReviewNote": "Salinan Akta Pendirian PT. Foresyndo Global Indonesia Nomor 15 tanggal 26 Oktober 2022 dibuat di hadapan Notaris Lia Kumala Dewi, S.H., M.Kn., Kabupaten Bandung (Modal Dasar Rp5.000.000.000; Modal Ditempatkan/Disetor Rp3.000.000.000).",
+    "fileName": "AKTA_PENDIRIAN_PT_FORESYNDO_GLOBAL_INDONESIA_No15_2022.pdf",
+    "storedFileName": "legal_akta_pendirian-akta15-2022.pdf",
+    "mimeType": "application/pdf",
+    "fileSizeBytes": 1668492,
+    "uploadedAt": "2026-12-15T11:36:00.000Z",
+    "uploadedByRole": "Admin (Pemilik Dokumen)",
+    "verifiedBy": "Dokumen Autentik Terunggah (Salinan Akta Notaris)",
+    "verifiedAt": "2026-12-15T11:36:00.000Z"
+  },
+  {
+    "id": "legal_sk_pengesahan",
+    "orderNumber": 2,
+    "categoryTitle": "SK Pengesahan Badan Hukum",
+    "description": "Keputusan Menteri Hukum dan Hak Asasi Manusia RI atas pengesahan pendirian badan hukum PT Foresyndo Global Indonesia.",
+    "status": "Terverifikasi",
+    "confidentiality": "Sangat Rahasia (Watermarked)",
+    "allowedViewRoles": [
+      "Admin",
+      "BUMD",
+      "Investor",
+      "Developer"
+    ],
+    "allowedDownloadRoles": [
+      "Admin",
+      "Investor",
+      "Developer"
+    ],
+    "documentNumber": "AHU-0074381.AH.01.01.TAHUN 2022",
+    "issuingAuthority": "Menteri Hukum dan Hak Asasi Manusia RI (Ditjen AHU)",
+    "issueDate": "2022-10-26",
+    "expiryDate": "",
+    "legalReviewNote": "SK Pengesahan Pendirian Badan Hukum PT Foresyndo Global Indonesia Nomor AHU-0074381.AH.01.01.TAHUN 2022 (Daftar Perseroan Nomor AHU-0214212.AH.01.11.TAHUN 2022) ditetapkan di Jakarta tanggal 26 Oktober 2022 berdasarkan Akta No. 15 Notaris Lia Kumala Dewi, S.H., M.Kn.",
+    "fileName": "SK_PENGESAHAN_KEMENKUMHAM_AHU_0074381_2022_FGI.pdf",
+    "storedFileName": "legal_sk_pengesahan-ahu-0074381-2022.pdf",
+    "mimeType": "application/pdf",
+    "fileSizeBytes": 61446,
+    "uploadedAt": "2026-12-15T12:06:00.000Z",
+    "uploadedByRole": "Admin (Pemilik Dokumen)",
+    "verifiedBy": "Dokumen Autentik Terunggah (Ditjen AHU Kemenkumham RI)",
+    "verifiedAt": "2026-12-15T12:06:00.000Z"
+  },
+  {
+    "id": "legal_nib",
+    "orderNumber": 3,
+    "categoryTitle": "NIB (Nomor Induk Berusaha)",
+    "description": "Perizinan Berusaha Berbasis Risiko (Nomor Induk Berusaha) resmi sistem OSS-RBA PT. Foresyndo Global Indonesia.",
+    "status": "Terverifikasi",
+    "confidentiality": "Terbatas (Due Diligence)",
+    "allowedViewRoles": [
+      "Admin",
+      "BUMD",
+      "Investor",
+      "Developer"
+    ],
+    "allowedDownloadRoles": [
+      "Admin",
+      "BUMD",
+      "Investor",
+      "Developer"
+    ],
+    "documentNumber": "2610220060609",
+    "issuingAuthority": "Menteri Investasi / Kepala BKPM (Sistem OSS-RBA)",
+    "issueDate": "2022-10-26",
+    "expiryDate": "",
+    "legalReviewNote": "NIB 2610220060609 diterbitkan di Jakarta tanggal 26 Oktober 2022 atas nama PT Foresyndo Global Indonesia (Status PMDN, Skala Usaha Kecil, alamat Jl. Raya Banjaran KM. 13 Kab. Bandung). Catatan uji tuntas: verifikasi penyesuaian KBLI proyek pengolahan limbah & energi pada lampiran OSS.",
+    "fileName": "NIB_2610220060609_PT_FORESYNDO_GLOBAL_INDONESIA.pdf",
+    "storedFileName": "legal_nib-2610220060609.pdf",
+    "mimeType": "application/pdf",
+    "fileSizeBytes": 84372,
+    "uploadedAt": "2026-12-15T11:42:00.000Z",
+    "uploadedByRole": "Admin (Pemilik Dokumen)",
+    "verifiedBy": "Dokumen Autentik Terunggah (Sistem OSS-RBA)",
+    "verifiedAt": "2026-12-15T11:42:00.000Z"
+  },
+  {
+    "id": "legal_npwp",
+    "orderNumber": 4,
+    "categoryTitle": "NPWP Perusahaan",
+    "description": "Kartu Nomor Pokok Wajib Pajak (NPWP) resmi PT. Foresyndo Global Indonesia dari Direktorat Jenderal Pajak.",
+    "status": "Terverifikasi",
+    "confidentiality": "Sangat Rahasia (Watermarked)",
+    "allowedViewRoles": [
+      "Admin",
+      "Investor",
+      "Developer"
+    ],
+    "allowedDownloadRoles": [
+      "Admin",
+      "Developer"
+    ],
+    "documentNumber": "61.491.199.8-445.000",
+    "issuingAuthority": "KPP Pratama Soreang – Direktorat Jenderal Pajak (DJP)",
+    "issueDate": "2022-10-26",
+    "expiryDate": "",
+    "legalReviewNote": "NPWP 61.491.199.8-445.000 terdaftar atas nama PT. Foresyndo Global Indonesia, beralamat di Jalan Raya Banjaran KM. 13 RT. 000 RW. 000, Langonsari, Pameungpeuk, Kab. Bandung, Jawa Barat (KPP Pratama Soreang, tanggal daftar 26/10/2022).",
+    "fileName": "NPWP_614911998445000_PT_FORESYNDO_GLOBAL_INDONESIA.jpg",
+    "storedFileName": "legal_npwp-fgi.jpg",
+    "mimeType": "image/jpeg",
+    "fileSizeBytes": 12560,
+    "uploadedAt": "2026-12-15T12:01:00.000Z",
+    "uploadedByRole": "Admin (Pemilik Dokumen)",
+    "verifiedBy": "Dokumen Autentik Terunggah (Kartu NPWP DJP)",
+    "verifiedAt": "2026-12-15T12:01:00.000Z"
+  },
+  {
+    "id": "legal_perizinan_sertifikat",
+    "orderNumber": 5,
+    "categoryTitle": "Perizinan Berusaha dan Sertifikat Standar",
+    "description": "Lampiran NIB OSS-RBA dan Sertifikat Standar Perizinan Berusaha Berbasis Risiko PT. Foresyndo Global Indonesia.",
+    "status": "Terverifikasi",
+    "confidentiality": "Terbatas (Due Diligence)",
+    "allowedViewRoles": [
+      "Admin",
+      "BUMD",
+      "Investor",
+      "Developer"
+    ],
+    "allowedDownloadRoles": [
+      "Admin",
+      "BUMD",
+      "Investor",
+      "Developer"
+    ],
+    "documentNumber": "Sertifikat Standar 26102200606090002 & 26102200606090003",
+    "issuingAuthority": "DPMPTSP Kab. Bandung & DPMPTSP Prov. Jawa Barat (Sistem OSS-RBA)",
+    "issueDate": "2022-10-26",
+    "expiryDate": "",
+    "legalReviewNote": "Lampiran NIB 2610220060609 memuat KBLI 79911, 68200, 55110, 68111 (Sertifikat Standar 26102200606090002 terbit 26-10-2022), dan 56210 (Sertifikat Standar 26102200606090003 tercantum belum terverifikasi). Catatan uji tuntas: perlu penambahan KBLI pengolahan sampah/energi & izin lingkungan SPV proyek WTE.",
+    "fileName": "PERIZINAN_BERUSAHA_DAN_SERTIFIKAT_STANDAR_2610220060609.pdf",
+    "storedFileName": "legal_perizinan_sertifikat-2610220060609.pdf",
+    "mimeType": "application/pdf",
+    "fileSizeBytes": 584370,
+    "uploadedAt": "2026-12-15T11:48:00.000Z",
+    "uploadedByRole": "Admin (Pemilik Dokumen)",
+    "verifiedBy": "Dokumen Autentik Terunggah (Sistem OSS-RBA)",
+    "verifiedAt": "2026-12-15T11:48:00.000Z"
+  },
+  {
+    "id": "legal_daftar_pemegang_saham",
+    "orderNumber": 6,
+    "categoryTitle": "Daftar Pemegang Saham",
+    "description": "Data Perseroan, rincian KBLI, modal dasar/disetor, serta susunan Pengurus dan Pemegang Saham PT. Foresyndo Global Indonesia.",
+    "status": "Terverifikasi",
+    "confidentiality": "Sangat Rahasia (Watermarked)",
+    "allowedViewRoles": [
+      "Admin",
+      "Investor",
+      "Developer"
+    ],
+    "allowedDownloadRoles": [
+      "Admin",
+      "Investor",
+      "Developer"
+    ],
+    "documentNumber": "Lampiran Pengesahan Pendirian (Akta No. 15)",
+    "issuingAuthority": "Ditjen AHU Kemenkumham RI / Notaris Lia Kumala Dewi, S.H., M.Kn.",
+    "issueDate": "2022-10-26",
+    "expiryDate": "",
+    "legalReviewNote": "Modal Dasar Rp5.000.000.000 (5.000 lembar @ Rp1.000.000); Modal Ditempatkan/Disetor Rp3.000.000.000 (3.000 lembar): Direktur Utama (1.800 lembar / Rp1.800.000.000), Agus Budiman Saputra – Direktur (600 lembar / Rp600.000.000), Fawaz Salim – Komisaris (600 lembar / Rp600.000.000). Juga memuat daftar 11 KBLI usaha tahun 2020.",
+    "fileName": "DAFTAR_PEMEGANG_SAHAM_PT_FORESYNDO_GLOBAL_INDONESIA.pdf",
+    "storedFileName": "legal_daftar_pemegang_saham-akta15-2022.pdf",
+    "mimeType": "application/pdf",
+    "fileSizeBytes": 288523,
+    "uploadedAt": "2026-12-15T11:54:00.000Z",
+    "uploadedByRole": "Admin (Pemilik Dokumen)",
+    "verifiedBy": "Dokumen Autentik Terunggah (Profil Perseroan & DPS)",
+    "verifiedAt": "2026-12-15T11:54:00.000Z"
+  }
+]

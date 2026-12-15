@@ -1,0 +1,92 @@
+[
+  {
+    "id": "AUD-SK-AHU0074381-UPLOAD",
+    "timestamp": "2026-12-15T12:06:00.000Z",
+    "actorRole": "Admin",
+    "actorLabel": "Pemilik Dokumen",
+    "action": "UPLOAD",
+    "documentId": "legal_sk_pengesahan",
+    "documentTitle": "SK Pengesahan Badan Hukum",
+    "detail": "Mengunggah dokumen asli \"SK_PENGESAHAN_KEMENKUMHAM_AHU_0074381_2022_FGI.pdf\" (SK AHU-0074381.AH.01.01.TAHUN 2022, Daftar Perseroan AHU-0214212.AH.01.11.TAHUN 2022, 26-10-2022) · Status: Terverifikasi."
+  },
+  {
+    "id": "AUD-NPWP-FGI-UPLOAD",
+    "timestamp": "2026-12-15T12:01:00.000Z",
+    "actorRole": "Admin",
+    "actorLabel": "Pemilik Dokumen",
+    "action": "UPLOAD",
+    "documentId": "legal_npwp",
+    "documentTitle": "NPWP Perusahaan",
+    "detail": "Mengunggah dokumen asli \"NPWP_614911998445000_PT_FORESYNDO_GLOBAL_INDONESIA.jpg\" (NPWP 61.491.199.8-445.000, KPP Pratama Soreang, 26-10-2022) · Status: Terverifikasi."
+  },
+  {
+    "id": "AUD-DPS-AKTA15-UPLOAD",
+    "timestamp": "2026-12-15T11:54:00.000Z",
+    "actorRole": "Admin",
+    "actorLabel": "Pemilik Dokumen",
+    "action": "UPLOAD",
+    "documentId": "legal_daftar_pemegang_saham",
+    "documentTitle": "Daftar Pemegang Saham",
+    "detail": "Mengunggah dokumen asli \"DAFTAR_PEMEGANG_SAHAM_PT_FORESYNDO_GLOBAL_INDONESIA.pdf\" (Lampiran Pengesahan Pendirian Akta No. 15, 26-10-2022) · Status: Terverifikasi."
+  },
+  {
+    "id": "AUD-PERIZINAN-UPLOAD",
+    "timestamp": "2026-12-15T11:48:00.000Z",
+    "actorRole": "Admin",
+    "actorLabel": "Pemilik Dokumen",
+    "action": "UPLOAD",
+    "documentId": "legal_perizinan_sertifikat",
+    "documentTitle": "Perizinan Berusaha dan Sertifikat Standar",
+    "detail": "Mengunggah dokumen asli \"PERIZINAN_BERUSAHA_DAN_SERTIFIKAT_STANDAR_2610220060609.pdf\" (Lampiran NIB 2610220060609 & Sertifikat Standar 26102200606090002/0003, 26-10-2022) · Status: Terverifikasi."
+  },
+  {
+    "id": "AUD-NIB261022-UPLOAD",
+    "timestamp": "2026-12-15T11:42:00.000Z",
+    "actorRole": "Admin",
+    "actorLabel": "Pemilik Dokumen",
+    "action": "UPLOAD",
+    "documentId": "legal_nib",
+    "documentTitle": "NIB (Nomor Induk Berusaha)",
+    "detail": "Mengunggah dokumen asli \"NIB_2610220060609_PT_FORESYNDO_GLOBAL_INDONESIA.pdf\" (NIB 2610220060609, 26-10-2022, Menteri Investasi / Kepala BKPM) · Status: Terverifikasi."
+  },
+  {
+    "id": "AUD-AKTA15-UPLOAD",
+    "timestamp": "2026-12-15T11:36:00.000Z",
+    "actorRole": "Admin",
+    "actorLabel": "Pemilik Dokumen",
+    "action": "UPLOAD",
+    "documentId": "legal_akta_pendirian",
+    "documentTitle": "Akta Pendirian Perusahaan",
+    "detail": "Mengunggah dokumen asli \"AKTA_PENDIRIAN_PT_FORESYNDO_GLOBAL_INDONESIA_No15_2022.pdf\" (Akta No. 15, 26-10-2022, Notaris Lia Kumala Dewi, S.H., M.Kn.) · Status: Terverifikasi."
+  },
+  {
+    "id": "AUD-MXOMME1V-4474",
+    "timestamp": "2026-12-15T11:36:51.619Z",
+    "actorRole": "Investor",
+    "actorLabel": "didi",
+    "action": "LOGIN",
+    "documentId": "SYSTEM",
+    "documentTitle": "Ruang Legal & Due Diligence",
+    "detail": "didi (Investor) masuk ke Ruang Pemeriksaan Legalitas."
+  },
+  {
+    "id": "AUD-MXOMJW27-71A9",
+    "timestamp": "2026-12-15T11:34:54.991Z",
+    "actorRole": "Developer",
+    "actorLabel": "hasan",
+    "action": "LOGIN",
+    "documentId": "SYSTEM",
+    "documentTitle": "Ruang Legal & Due Diligence",
+    "detail": "hasan (Developer) masuk ke Ruang Pemeriksaan Legalitas."
+  },
+  {
+    "id": "AUD-MXOJW5TP-610D",
+    "timestamp": "2026-12-15T10:20:28.669Z",
+    "actorRole": "Developer",
+    "actorLabel": "hasan",
+    "action": "LOGIN",
+    "documentId": "SYSTEM",
+    "documentTitle": "Ruang Legal & Due Diligence",
+    "detail": "hasan (Developer) masuk ke Ruang Pemeriksaan Legalitas."
+  }
+]

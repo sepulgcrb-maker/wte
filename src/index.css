@@ -51,6 +51,37 @@
   }
 }
 
+.cashflow-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #64748B #E2E8F0;
+  -ms-overflow-style: auto;
+}
+
+.cashflow-scrollbar::-webkit-scrollbar {
+  display: block;
+  width: 10px;
+  height: 10px;
+}
+
+.cashflow-scrollbar::-webkit-scrollbar-track {
+  background: #F1F5F9;
+  border-radius: 6px;
+}
+
+.cashflow-scrollbar::-webkit-scrollbar-thumb {
+  background: #94A3B8;
+  border-radius: 6px;
+  border: 2px solid #F1F5F9;
+}
+
+.cashflow-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+.cashflow-scrollbar::-webkit-scrollbar-corner {
+  background: #F1F5F9;
+}
+
 @media print {
   .no-print {
     display: none !important;

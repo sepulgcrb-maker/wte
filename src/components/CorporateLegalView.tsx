@@ -620,7 +620,7 @@ export function CorporateLegalView({
                   {isFirstRunAdminSetup && (
                     <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 leading-relaxed">
                       <strong>Setup Awal Brankas Legal (Admin):</strong> Tetapkan PIN Admin (4–12
-                      digit angka) untuk mengaktifkan Data Room, mengunggah 11 kategori dokumen
+                      digit angka) untuk mengaktifkan Data Room, mengunggah 6 kategori dokumen
                       asli, serta menerbitkan kode akses khusus untuk Investor, BUMD, dan Developer.
                     </div>
                   )}
