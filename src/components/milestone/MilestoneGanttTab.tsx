@@ -1,5 +1,16 @@
-import { useState } from 'react';
-import { AlertTriangle, CalendarRange, Edit3, FileSpreadsheet, FileText, GitBranch, History, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  AlertTriangle,
+  CalendarRange,
+  CheckCircle2,
+  Clock,
+  Edit3,
+  FileSpreadsheet,
+  FileText,
+  GitBranch,
+  History,
+  X,
+} from 'lucide-react';
 import type {
   LegalRole,
   ProjectConfig,
@@ -17,6 +28,14 @@ interface MilestoneGanttTabProps {
   onWorkspaceUpdated: (ws: ProjectMilestoneWorkspaceData) => void;
 }
 
+interface HoveredGanttTooltipState {
+  milestone: ProjectMilestoneItem;
+  focusedTaskId: string | null;
+  anchorX: number;
+  anchorTop: number;
+  anchorBottom: number;
+}
+
 const MONTHS = Array.from({ length: 24 }, (_, i) => i + 1);
 
 export function MilestoneGanttTab({
@@ -28,6 +47,8 @@ export function MilestoneGanttTab({
 }: MilestoneGanttTabProps) {
   const [showCriticalOnly, setShowCriticalOnly] = useState(false);
   const [showTargetVsActual, setShowTargetVsActual] = useState(true);
+  const [barsAnimatedIn, setBarsAnimatedIn] = useState(false);
+  const [hoveredTooltip, setHoveredTooltip] = useState<HoveredGanttTooltipState | null>(null);
   const [editingMilestone, setEditingMilestone] = useState<ProjectMilestoneItem | null>(null);
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -50,6 +71,14 @@ export function MilestoneGanttTab({
   const [changeReason, setChangeReason] = useState('');
 
   const canEditSchedule = activeRole === 'Admin' && Boolean(authToken);
+
+  useEffect(() => {
+    setBarsAnimatedIn(false);
+    const frame = requestAnimationFrame(() => {
+      requestAnimationFrame(() => setBarsAnimatedIn(true));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [showCriticalOnly, showTargetVsActual, workspace.updatedAt]);
 
   const openEditor = (ms: ProjectMilestoneItem) => {
     setEditingMilestone(ms);
@@ -114,6 +143,21 @@ export function MilestoneGanttTab({
     }
   };
 
+  const showBarTooltip = (
+    el: HTMLElement,
+    milestone: ProjectMilestoneItem,
+    focusedTaskId: string | null = null
+  ) => {
+    const rect = el.getBoundingClientRect();
+    setHoveredTooltip({
+      milestone,
+      focusedTaskId,
+      anchorX: rect.left + rect.width / 2,
+      anchorTop: rect.top,
+      anchorBottom: rect.bottom,
+    });
+  };
+
   const displayedMilestones = showCriticalOnly
     ? workspace.milestones.filter((m) => m.isCriticalPath)
     : workspace.milestones;
@@ -130,8 +174,8 @@ export function MilestoneGanttTab({
             Project Gantt Chart 24 Bulan – WTE {config.operations.capacityTpd} TPD
           </h3>
           <p className="text-xs text-slate-600 mt-1">
-            Menampilkan tanggal target, durasi, ketergantungan antaraktivitas, penanda keterlambatan, serta
-            perbandingan target vs realisasi aktual. Jadwal 24 bulan adalah estimasi awal, bukan jaminan penyelesaian.
+            Arahkan kursor atau fokus ke batang milestone maupun segmen fase pekerjaan untuk melihat progres
+            penyelesaian serta rincian status tiap deliverable. Jadwal 24 bulan adalah estimasi awal, bukan jaminan penyelesaian.
           </p>
         </div>
 
@@ -192,16 +236,16 @@ export function MilestoneGanttTab({
       {/* Legend */}
       <div className="flex flex-wrap items-center gap-5 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
         <span className="inline-flex items-center gap-2">
-          <span className="h-3 w-5 rounded bg-navy-900 inline-block" />
-          Target Baseline (Estimasi Awal)
+          <span className="h-3 w-5 rounded bg-navy-900/20 border border-navy-900/40 inline-block" />
+          Rentang Target Baseline
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="h-3 w-5 rounded bg-[#C59B27] inline-block" />
+          <span className="h-3 w-5 rounded bg-[#C59B27]/25 border border-[#C59B27] inline-block" />
           Critical Path
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="h-3 w-5 rounded bg-emerald-600 inline-block" />
-          Realisasi Aktual Terverifikasi
+          Progres Penyelesaian &amp; Aktual
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="h-3 w-5 rounded bg-red-600 inline-block" />
@@ -211,8 +255,11 @@ export function MilestoneGanttTab({
 
       {/* 24-Month Gantt Matrix */}
       <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
-        <div className="overflow-auto cashflow-scrollbar">
-          <table className="w-full min-w-[1160px] text-xs">
+        <div
+          className="overflow-auto cashflow-scrollbar"
+          onScroll={() => setHoveredTooltip(null)}
+        >
+          <table className="w-full min-w-[1200px] text-xs border-collapse">
             <thead className="bg-navy-900 text-white">
               <tr>
                 <th className="text-left font-semibold px-3 py-3 w-[250px] sticky left-0 bg-navy-900 z-20 border-r border-white/15">
@@ -223,7 +270,7 @@ export function MilestoneGanttTab({
                 {MONTHS.map((m) => (
                   <th
                     key={m}
-                    className="text-center font-mono font-semibold px-1 py-3 w-8 border-l border-white/10"
+                    className="text-center font-mono font-semibold px-0 py-3 w-8 min-w-[32px] border-l border-white/10"
                   >
                     B{m}
                   </th>
@@ -236,14 +283,41 @@ export function MilestoneGanttTab({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
-              {displayedMilestones.map((ms) => {
+              {displayedMilestones.map((ms, rowIdx) => {
                 const pct = computeMilestoneProgressPercent(ms);
                 const depLabels = ms.dependencies
                   .map((id) => workspace.milestones.find((x) => x.id === id)?.code || id)
                   .join(', ');
 
+                const startOffsetPct = ((ms.targetStartMonth - 1) / 24) * 100;
+                const targetWidthPct =
+                  ((Math.max(ms.targetStartMonth, ms.targetEndMonth) - ms.targetStartMonth + 1) / 24) * 100;
+
+                const hasActualSpan = ms.actualStartMonth !== null;
+                const actualEndM = hasActualSpan
+                  ? (ms.actualEndMonth ?? ms.actualStartMonth!)
+                  : 0;
+                const actualOffsetPct = hasActualSpan
+                  ? ((ms.actualStartMonth! - 1) / 24) * 100
+                  : 0;
+                const actualWidthPct = hasActualSpan
+                  ? ((Math.max(ms.actualStartMonth!, actualEndM) - ms.actualStartMonth! + 1) / 24) * 100
+                  : 0;
+
+                const trackBoxClasses = ms.isDelayed
+                  ? 'bg-red-50 border-red-400 hover:border-red-600'
+                  : ms.isCriticalPath
+                    ? 'bg-[#C59B27]/15 border-[#C59B27]/60 hover:border-[#C59B27]'
+                    : 'bg-navy-900/10 border-navy-900/30 hover:border-navy-900/60';
+
+                const fillBgClass = ms.isDelayed
+                  ? 'bg-red-600'
+                  : ms.isCriticalPath
+                    ? 'bg-gradient-to-r from-[#C59B27] to-emerald-600'
+                    : 'bg-emerald-600';
+
                 return (
-                  <tr key={ms.id} className="hover:bg-slate-50/80">
+                  <tr key={ms.id} className="hover:bg-slate-50/80 transition-colors">
                     <td className="px-3 py-3 sticky left-0 bg-white z-10 border-r border-slate-200 align-top">
                       <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 mb-0.5">
                         <span className="text-navy-900">{ms.code}</span>
@@ -277,7 +351,8 @@ export function MilestoneGanttTab({
                       </div>
                       {ms.actualStartDate && (
                         <div className="text-emerald-700 mt-0.5">
-                          Aktual: {ms.actualStartDate} {ms.actualEndDate ? `s/d ${ms.actualEndDate}` : '(Berjalan)'}
+                          Aktual: {ms.actualStartDate}{' '}
+                          {ms.actualEndDate ? `s/d ${ms.actualEndDate}` : '(Berjalan)'}
                         </div>
                       )}
                     </td>
@@ -289,42 +364,137 @@ export function MilestoneGanttTab({
                       </span>
                     </td>
 
-                    {MONTHS.map((m) => {
-                      const inTarget = m >= ms.targetStartMonth && m <= ms.targetEndMonth;
-                      const inActual =
-                        ms.actualStartMonth !== null &&
-                        m >= ms.actualStartMonth &&
-                        m <= (ms.actualEndMonth ?? ms.actualStartMonth);
-
-                      const targetBarClass = ms.isDelayed
-                        ? 'bg-red-600'
-                        : ms.isCriticalPath
-                          ? 'bg-[#C59B27]'
-                          : 'bg-navy-900';
-
-                      return (
-                        <td
-                          key={m}
-                          className="px-0.5 py-3 border-l border-slate-100 align-middle"
-                          title={`${ms.code} Bulan ${m}${inTarget ? ' (Target)' : ''}${inActual ? ' (Aktual)' : ''}`}
+                    {/* 24-Month Continuous Animated Timeline Track */}
+                    <td
+                      colSpan={24}
+                      className="p-0 relative align-middle border-l border-slate-100"
+                    >
+                      <div className="relative w-full min-h-[74px] flex flex-col justify-center">
+                        {/* 24-column hairline background grid */}
+                        <div
+                          className="absolute inset-0 grid pointer-events-none"
+                          style={{ gridTemplateColumns: 'repeat(24, minmax(0, 1fr))' }}
+                          aria-hidden="true"
                         >
-                          <div className="space-y-1">
+                          {MONTHS.map((m) => (
                             <div
-                              className={`h-3 w-full rounded-[2px] ${
-                                inTarget ? targetBarClass : 'bg-transparent'
-                              }`}
+                              key={m}
+                              className="border-l first:border-l-0 border-slate-100 h-full"
                             />
-                            {showTargetVsActual && (
+                          ))}
+                        </div>
+
+                        {/* Interactive Milestone Completion & Sub-Phase Bar */}
+                        <div className="relative z-10 w-full px-0.5 space-y-1.5">
+                          <div
+                            style={{
+                              marginLeft: `${startOffsetPct}%`,
+                              width: `${targetWidthPct}%`,
+                            }}
+                            tabIndex={0}
+                            role="button"
+                            aria-label={`${ms.code} ${ms.title}: Progres ${pct}%, Bulan ${ms.targetStartMonth} sampai ${ms.targetEndMonth}`}
+                            onMouseEnter={(e) => showBarTooltip(e.currentTarget, ms, null)}
+                            onMouseLeave={() => setHoveredTooltip(null)}
+                            onFocus={(e) => showBarTooltip(e.currentTarget, ms, null)}
+                            onBlur={() => setHoveredTooltip(null)}
+                            className={`group relative rounded-md border overflow-hidden cursor-pointer transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${trackBoxClasses}`}
+                          >
+                            {/* Main Completion Fill Layer (smooth CSS scaleX animation) */}
+                            <div className="relative h-5 w-full overflow-hidden">
                               <div
-                                className={`h-2 w-full rounded-[2px] ${
-                                  inActual ? 'bg-emerald-600' : 'bg-transparent'
-                                }`}
+                                className={`gantt-bar-fill absolute inset-y-0 left-0 w-full ${fillBgClass}`}
+                                style={{
+                                  transform: `scaleX(${barsAnimatedIn ? Math.min(1, Math.max(0, pct / 100)) : 0})`,
+                                  transitionDelay: `${rowIdx * 45}ms`,
+                                }}
                               />
-                            )}
+                              <div className="relative z-10 h-full px-2 flex items-center justify-between text-[10px] font-mono tabular-nums">
+                                <span
+                                  className={`font-bold truncate ${
+                                    pct > 45 ? 'text-white' : 'text-navy-900'
+                                  }`}
+                                >
+                                  {ms.code} · {ms.tasks.length} fase
+                                </span>
+                                <span
+                                  className={`font-bold shrink-0 ml-1 ${
+                                    pct > 82 ? 'text-white' : 'text-navy-900'
+                                  }`}
+                                >
+                                  {pct}%
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Sub-phase Segment Strip (each task phase hoverable individually) */}
+                            <div
+                              className="grid border-t border-slate-200/80 bg-white/85 h-2"
+                              style={{
+                                gridTemplateColumns: `repeat(${Math.max(1, ms.tasks.length)}, minmax(0, 1fr))`,
+                              }}
+                            >
+                              {ms.tasks.map((task) => {
+                                const segColor =
+                                  task.status === 'Selesai'
+                                    ? 'bg-emerald-600'
+                                    : task.status === 'Tertunda'
+                                      ? 'bg-red-500'
+                                      : task.status === 'Dalam Proses' || task.status === 'Menunggu Verifikasi'
+                                        ? 'bg-amber-500'
+                                        : 'bg-slate-300/70';
+
+                                return (
+                                  <div
+                                    key={task.id}
+                                    onMouseEnter={(e) => {
+                                      e.stopPropagation();
+                                      showBarTooltip(e.currentTarget, ms, task.id);
+                                    }}
+                                    className="relative h-full border-r last:border-r-0 border-white/80 hover:brightness-95 transition-all"
+                                  >
+                                    <div
+                                      className={`gantt-bar-fill h-full w-full ${segColor}`}
+                                      style={{
+                                        transform: `scaleX(${
+                                          barsAnimatedIn
+                                            ? task.status === 'Belum Dimulai'
+                                              ? 1
+                                              : Math.max(0.18, task.progressPercent / 100)
+                                            : 0
+                                        })`,
+                                        transitionDelay: `${rowIdx * 45 + 90}ms`,
+                                      }}
+                                    />
+                                  </div>
+                                );
+                              })}
+                            </div>
                           </div>
-                        </td>
-                      );
-                    })}
+
+                          {/* Actual Realization Timeline Bar (Target vs Actual) */}
+                          {showTargetVsActual && hasActualSpan && (
+                            <div
+                              style={{
+                                marginLeft: `${actualOffsetPct}%`,
+                                width: `${actualWidthPct}%`,
+                              }}
+                              onMouseEnter={(e) => showBarTooltip(e.currentTarget, ms, null)}
+                              onMouseLeave={() => setHoveredTooltip(null)}
+                              className="h-2.5 rounded-sm bg-emerald-600/20 border border-emerald-600/50 overflow-hidden cursor-pointer"
+                            >
+                              <div
+                                className="gantt-bar-fill h-full w-full bg-emerald-600"
+                                style={{
+                                  transform: `scaleX(${barsAnimatedIn ? Math.max(0.08, pct / 100) : 0})`,
+                                  transitionDelay: `${rowIdx * 45 + 120}ms`,
+                                }}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </td>
 
                     {canEditSchedule && (
                       <td className="px-3 py-3 text-center align-middle border-l border-slate-200">
@@ -345,6 +515,131 @@ export function MilestoneGanttTab({
           </table>
         </div>
       </div>
+
+      {/* Viewport-Safe Floating Task Phase Hover Tooltip */}
+      {hoveredTooltip && (
+        <div
+          role="tooltip"
+          style={{
+            left: `${Math.max(
+              16,
+              Math.min(
+                typeof window !== 'undefined' ? window.innerWidth - 376 : hoveredTooltip.anchorX,
+                hoveredTooltip.anchorX - 180
+              )
+            )}px`,
+            top:
+              hoveredTooltip.anchorTop > 320
+                ? `${hoveredTooltip.anchorTop - 12}px`
+                : `${hoveredTooltip.anchorBottom + 10}px`,
+            transform: hoveredTooltip.anchorTop > 320 ? 'translateY(-100%)' : 'none',
+          }}
+          className="gantt-tooltip-enter fixed z-50 w-[360px] max-w-[calc(100vw-32px)] rounded-xl bg-[#0B192C] text-white border border-white/15 shadow-2xl p-4 pointer-events-none text-xs"
+        >
+          <div className="flex items-start justify-between gap-2 border-b border-white/15 pb-2.5">
+            <div>
+              <div className="flex items-center gap-1.5 text-[11px] text-[#D4AF37] font-semibold">
+                <span>{hoveredTooltip.milestone.code}</span>
+                <span>·</span>
+                <span>{hoveredTooltip.milestone.primaryTrack}</span>
+                {hoveredTooltip.milestone.isCriticalPath && (
+                  <>
+                    <span>·</span>
+                    <span>Critical Path</span>
+                  </>
+                )}
+              </div>
+              <p className="font-display font-bold text-sm text-white mt-0.5 leading-snug">
+                {hoveredTooltip.milestone.title}
+              </p>
+            </div>
+            <span className="font-mono font-bold text-emerald-300 tabular-nums shrink-0">
+              {computeMilestoneProgressPercent(hoveredTooltip.milestone)}%
+            </span>
+          </div>
+
+          <div className="py-2 border-b border-white/10 grid grid-cols-2 gap-2 text-[11px] text-slate-300 font-mono tabular-nums">
+            <div className="flex items-center gap-1.5">
+              <Clock className="h-3 w-3 text-emerald-400 shrink-0" />
+              <span>
+                Target: Bln {hoveredTooltip.milestone.targetStartMonth}–
+                {hoveredTooltip.milestone.targetEndMonth} ({hoveredTooltip.milestone.durationDays} hr)
+              </span>
+            </div>
+            <div className="text-right">
+              {hoveredTooltip.milestone.targetStartDate} s/d {hoveredTooltip.milestone.targetEndDate}
+            </div>
+          </div>
+
+          <div className="pt-2.5 space-y-1.5">
+            <p className="text-[11px] font-semibold text-slate-300">
+              Rincian Fase Pekerjaan ({hoveredTooltip.milestone.tasks.length} Deliverable):
+            </p>
+            <div className="space-y-1.5">
+              {hoveredTooltip.milestone.tasks.map((task, idx) => {
+                const isFocused = hoveredTooltip.focusedTaskId === task.id;
+                const statusTone =
+                  task.status === 'Selesai'
+                    ? 'text-emerald-300'
+                    : task.status === 'Tertunda'
+                      ? 'text-red-300'
+                      : task.status === 'Dalam Proses' || task.status === 'Menunggu Verifikasi'
+                        ? 'text-amber-300'
+                        : 'text-slate-400';
+
+                return (
+                  <div
+                    key={task.id}
+                    className={`rounded-lg px-2.5 py-1.5 transition-colors ${
+                      isFocused
+                        ? 'bg-emerald-500/20 border border-emerald-400/60'
+                        : 'bg-white/5 border border-white/10'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-medium text-white leading-snug">
+                        {idx + 1}. {task.title}
+                      </span>
+                      <span className={`font-mono font-semibold shrink-0 tabular-nums ${statusTone}`}>
+                        {task.progressPercent}%
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 text-[10px] text-slate-300 mt-1">
+                      <span>PIC: {task.picParty}</span>
+                      <span className={`inline-flex items-center gap-1 font-semibold ${statusTone}`}>
+                        {task.status === 'Selesai' && <CheckCircle2 className="h-3 w-3" />}
+                        {task.status}
+                      </span>
+                    </div>
+                    <div className="mt-1 h-1 rounded-full bg-white/15 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${
+                          task.status === 'Selesai'
+                            ? 'bg-emerald-400'
+                            : task.status === 'Tertunda'
+                              ? 'bg-red-400'
+                              : 'bg-[#D4AF37]'
+                        }`}
+                        style={{ width: `${task.progressPercent}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {hoveredTooltip.milestone.isDelayed && (
+            <div className="mt-2.5 pt-2 border-t border-white/15 text-[11px] text-red-300 flex items-start gap-1.5">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+              <span>
+                Deviasi {hoveredTooltip.milestone.delayDays} hari:{' '}
+                {hoveredTooltip.milestone.delayReason || 'Perlu tindak lanjut'}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Schedule Change Log */}
       <div className="rounded-xl bg-white border border-slate-200 p-5 space-y-3">
