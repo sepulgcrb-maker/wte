@@ -321,7 +321,12 @@ export function CorporateLegalView({
           legalReviewNote: uploadNote,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({
+        error:
+          res.status === 413
+            ? 'Ukuran unggahan melebihi batas payload serverless Vercel (maks. ~3,2 MB per berkas).'
+            : 'Gagal memproses respons server saat mengunggah dokumen.',
+      }));
       if (!res.ok) {
         throw new Error(data.error || 'Gagal mengunggah dokumen.');
       }
