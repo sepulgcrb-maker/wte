@@ -20,6 +20,8 @@ import type {
   ProjectConfig,
   ShaData,
   TermSheetData,
+  WebsiteAccessEventType,
+  WebsiteAccessLogEntry,
 } from '../src/types/project.ts';
 import { registerMilestoneRoutes } from './milestoneRoutes.ts';
 
@@ -39,6 +41,7 @@ const LEGAL_DOCS_FILE = path.join(DATA_DIR, 'legal-documents.json');
 const LEGAL_AUDIT_FILE = path.join(DATA_DIR, 'legal-audit-log.json');
 const LEGAL_ACCESS_FILE = path.join(DATA_DIR, 'legal-access.json');
 const LEGAL_VAULT_DIR = path.join(DATA_DIR, 'legal-vault');
+const SITE_ACCESS_LOG_FILE = path.join(DATA_DIR, 'site-access-log.json');
 
 const SEEDABLE_JSON_FILES = [
   'project-config.json',
@@ -50,12 +53,15 @@ const SEEDABLE_JSON_FILES = [
   'legal-audit-log.json',
   'milestone-workspace.json',
   'milestone-audit-log.json',
+  'site-access-log.json',
 ];
 
 const SESSION_SECRET = process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
 const ADMIN_TOKEN_TTL_MS = 2 * 60 * 60 * 1000;
 const revokedTokenIds = new Set<string>();
 const failedPinAttempts = new Map<string, { count: number; resetAt: number }>();
+const siteAccessTrackLimiter = new Map<string, { count: number; resetAt: number }>();
+let siteAccessWriteQueue: Promise<void> = Promise.resolve();
 
 let vercelSeedPromise: Promise<void> | null = null;
 
@@ -568,6 +574,109 @@ async function appendLegalAuditLog(
   await fs.writeFile(LEGAL_AUDIT_FILE, JSON.stringify(updated, null, 2), 'utf-8');
 }
 
+const PORTAL_VIEW_LABELS: Record<string, string> = {
+  portal: 'Beranda Portal WTE 300 TPD',
+  investor: 'Investor Relations Deck',
+  shareholders: 'Shareholders & Dividend',
+  termsheet: 'Term Sheet',
+  sha: 'Shareholders Agreement (SHA)',
+  legal: 'Corporate Legal & Due Diligence',
+  milestone: 'Project Implementation & Financial Milestone',
+  admin: 'Admin Panel',
+};
+
+function formatPortalViewLabel(view: unknown): string {
+  if (typeof view !== 'string') return PORTAL_VIEW_LABELS.portal;
+  const key = view.trim().toLowerCase();
+  return PORTAL_VIEW_LABELS[key] ?? PORTAL_VIEW_LABELS.portal;
+}
+
+function extractClientMeta(req: Request, bodyReferrer?: unknown): {
+  ipAddress: string;
+  deviceType: string;
+  browserSummary: string;
+  referrer: string;
+} {
+  const xff = req.headers['x-forwarded-for'];
+  const rawForwarded = Array.isArray(xff) ? xff[0] : typeof xff === 'string' ? xff.split(',')[0] : '';
+  const rawIp = (rawForwarded || req.ip || req.socket.remoteAddress || 'unknown').trim();
+  const ipAddress = rawIp.replace(/^::ffff:/, '').slice(0, 64) || 'unknown';
+
+  const ua = typeof req.headers['user-agent'] === 'string' ? req.headers['user-agent'] : '';
+  let deviceType = 'Desktop';
+  if (/bot|crawler|spider|curl|wget|headless/i.test(ua)) {
+    deviceType = 'Bot / Otomasi';
+  } else if (/ipad|tablet|playbook|silk/i.test(ua)) {
+    deviceType = 'Tablet';
+  } else if (/mobile|iphone|ipod|android.*mobile|windows phone/i.test(ua)) {
+    deviceType = 'Mobile';
+  }
+
+  let browser = 'Browser Lain';
+  if (/edg\//i.test(ua)) browser = 'Microsoft Edge';
+  else if (/opr\//i.test(ua) || /opera/i.test(ua)) browser = 'Opera';
+  else if (/chrome|crios/i.test(ua)) browser = 'Chrome';
+  else if (/firefox|fxios/i.test(ua)) browser = 'Firefox';
+  else if (/safari/i.test(ua)) browser = 'Safari';
+  else if (/curl/i.test(ua)) browser = 'cURL';
+
+  let osName = 'OS Tidak Diketahui';
+  if (/windows/i.test(ua)) osName = 'Windows';
+  else if (/android/i.test(ua)) osName = 'Android';
+  else if (/iphone|ipad|ipod/i.test(ua)) osName = 'iOS';
+  else if (/mac os x|macintosh/i.test(ua)) osName = 'macOS';
+  else if (/linux/i.test(ua)) osName = 'Linux';
+
+  const browserSummary = `${browser} · ${osName}`;
+
+  const rawRef =
+    typeof bodyReferrer === 'string' && bodyReferrer.trim()
+      ? bodyReferrer.trim()
+      : typeof req.headers.referer === 'string'
+        ? req.headers.referer.trim()
+        : '';
+  let referrer = 'Akses Langsung';
+  if (rawRef) {
+    try {
+      const parsedUrl = new URL(rawRef);
+      referrer = `${parsedUrl.hostname}${parsedUrl.pathname !== '/' ? parsedUrl.pathname : ''}`.slice(0, 120);
+    } catch {
+      referrer = rawRef.slice(0, 120);
+    }
+  }
+
+  return { ipAddress, deviceType, browserSummary, referrer };
+}
+
+async function readSiteAccessLog(): Promise<WebsiteAccessLogEntry[]> {
+  await ensureDataDir();
+  try {
+    const raw = await fs.readFile(SITE_ACCESS_LOG_FILE, 'utf-8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as WebsiteAccessLogEntry[]) : [];
+  } catch {
+    await fs.writeFile(SITE_ACCESS_LOG_FILE, JSON.stringify([], null, 2), 'utf-8');
+    return [];
+  }
+}
+
+async function appendSiteAccessLog(
+  entry: Omit<WebsiteAccessLogEntry, 'id' | 'timestamp'>
+): Promise<void> {
+  const task = async () => {
+    const existing = await readSiteAccessLog();
+    const nextEntry: WebsiteAccessLogEntry = {
+      id: `ACC-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`,
+      timestamp: new Date().toISOString(),
+      ...entry,
+    };
+    const updated = [nextEntry, ...existing].slice(0, 1000);
+    await fs.writeFile(SITE_ACCESS_LOG_FILE, JSON.stringify(updated, null, 2), 'utf-8');
+  };
+  siteAccessWriteQueue = siteAccessWriteQueue.then(task, task);
+  await siteAccessWriteQueue;
+}
+
 function resolveVaultPath(storedFileName: string): string | null {
   if (!storedFileName || storedFileName.includes('..') || path.isAbsolute(storedFileName)) {
     return null;
@@ -745,6 +854,19 @@ export function createApiApp(): Express {
       }
 
       const { token, expiresAt } = signAdminToken();
+      const meta = extractClientMeta(req);
+      await appendSiteAccessLog({
+        eventType: 'ADMIN_LOGIN',
+        portalView: PORTAL_VIEW_LABELS.admin,
+        actorRole: 'Admin',
+        actorLabel: 'Administrator Utama',
+        ipAddress: meta.ipAddress,
+        deviceType: meta.deviceType,
+        browserSummary: meta.browserSummary,
+        referrer: meta.referrer,
+        sessionId: 'admin-setup',
+        detail: 'Admin menetapkan PIN awal dan masuk ke Admin Panel.',
+      });
       res.status(201).json({ token, expiresAt, source: 'claimed' });
     } catch (error) {
       console.error('Failed to setup admin PIN:', error);
@@ -793,12 +915,38 @@ export function createApiApp(): Express {
           count: nextCount,
           resetAt: record && record.resetAt > now ? record.resetAt : now + 5 * 60 * 1000,
         });
+        const meta = extractClientMeta(req);
+        await appendSiteAccessLog({
+          eventType: 'ADMIN_LOGIN_FAILED',
+          portalView: PORTAL_VIEW_LABELS.admin,
+          actorRole: 'Admin',
+          actorLabel: 'Percobaan Masuk Admin',
+          ipAddress: meta.ipAddress,
+          deviceType: meta.deviceType,
+          browserSummary: meta.browserSummary,
+          referrer: meta.referrer,
+          sessionId: 'admin-auth',
+          detail: `Percobaan login Admin Panel dengan PIN salah (ke-${nextCount}).`,
+        });
         res.status(401).json({ error: 'PIN Admin tidak sesuai.' });
         return;
       }
 
       failedPinAttempts.delete(clientKey);
       const { token, expiresAt } = signAdminToken();
+      const meta = extractClientMeta(req);
+      await appendSiteAccessLog({
+        eventType: 'ADMIN_LOGIN',
+        portalView: PORTAL_VIEW_LABELS.admin,
+        actorRole: 'Admin',
+        actorLabel: 'Administrator Utama',
+        ipAddress: meta.ipAddress,
+        deviceType: meta.deviceType,
+        browserSummary: meta.browserSummary,
+        referrer: meta.referrer,
+        sessionId: 'admin-auth',
+        detail: `Admin berhasil masuk ke Admin Panel (Sumber PIN: ${source}).`,
+      });
       res.json({ token, expiresAt, source });
     } catch (error) {
       console.error('Failed to verify admin PIN:', error);
@@ -1114,6 +1262,19 @@ export function createApiApp(): Express {
       const existing = await readPartnerships();
       const updated = [entry, ...existing];
       await writePartnerships(updated);
+      const meta = extractClientMeta(req);
+      await appendSiteAccessLog({
+        eventType: 'PARTNERSHIP_SUBMIT',
+        portalView: PORTAL_VIEW_LABELS.portal,
+        actorRole: entry.stakeholderType,
+        actorLabel: `${entry.contactPerson} — ${entry.organizationName}`,
+        ipAddress: meta.ipAddress,
+        deviceType: meta.deviceType,
+        browserSummary: meta.browserSummary,
+        referrer: meta.referrer,
+        sessionId: 'partnership-form',
+        detail: `Mengirim pengajuan kemitraan (${entry.interestFocus}).`,
+      });
       res.status(201).json(entry);
     } catch (error) {
       console.error('Failed to create partnership request:', error);
@@ -1516,6 +1677,19 @@ export function createApiApp(): Express {
         documentTitle: 'Data Room Access Setup',
         detail: 'Admin menetapkan PIN akses awal Data Room Legalitas.',
       });
+      const meta = extractClientMeta(req);
+      await appendSiteAccessLog({
+        eventType: 'ADMIN_LOGIN',
+        portalView: PORTAL_VIEW_LABELS.legal,
+        actorRole: 'Admin',
+        actorLabel: 'Administrator Sistem',
+        ipAddress: meta.ipAddress,
+        deviceType: meta.deviceType,
+        browserSummary: meta.browserSummary,
+        referrer: meta.referrer,
+        sessionId: 'legal-admin-setup',
+        detail: 'Admin menetapkan PIN awal dan masuk ke Data Room Legalitas.',
+      });
 
       res.status(201).json({ token, expiresAt, role: 'Admin', actorLabel: 'Administrator Sistem' });
     } catch (error) {
@@ -1580,6 +1754,19 @@ export function createApiApp(): Express {
           count: nextCount,
           resetAt: record && record.resetAt > now ? record.resetAt : now + 5 * 60 * 1000,
         });
+        const meta = extractClientMeta(req);
+        await appendSiteAccessLog({
+          eventType: 'ROLE_LOGIN_FAILED',
+          portalView: PORTAL_VIEW_LABELS.legal,
+          actorRole: role,
+          actorLabel,
+          ipAddress: meta.ipAddress,
+          deviceType: meta.deviceType,
+          browserSummary: meta.browserSummary,
+          referrer: meta.referrer,
+          sessionId: 'role-auth',
+          detail: `Percobaan masuk peran ${role} gagal karena kode akses salah (ke-${nextCount}).`,
+        });
         res.status(401).json({ error: `Kode akses untuk peran ${role} tidak sesuai.` });
         return;
       }
@@ -1593,6 +1780,19 @@ export function createApiApp(): Express {
         documentId: 'SYSTEM',
         documentTitle: 'Ruang Legal & Due Diligence',
         detail: `${actorLabel} (${role}) masuk ke Ruang Pemeriksaan Legalitas.`,
+      });
+      const meta = extractClientMeta(req);
+      await appendSiteAccessLog({
+        eventType: role === 'Admin' ? 'ADMIN_LOGIN' : 'ROLE_LOGIN',
+        portalView: PORTAL_VIEW_LABELS.legal,
+        actorRole: role,
+        actorLabel,
+        ipAddress: meta.ipAddress,
+        deviceType: meta.deviceType,
+        browserSummary: meta.browserSummary,
+        referrer: meta.referrer,
+        sessionId: 'role-auth',
+        detail: `${actorLabel} (${role}) berhasil masuk ke portal peran stakeholder.`,
       });
 
       res.json({ token, expiresAt, role, actorLabel });
@@ -2091,6 +2291,112 @@ export function createApiApp(): Express {
     } catch (error) {
       console.error('Failed to log DD report export:', error);
       res.status(500).json({ error: 'Gagal mencatat ekspor laporan due diligence.' });
+    }
+  });
+
+  // Public write-only website visit & menu navigation telemetry (rate-limited; returns no logs)
+  app.post('/api/site-access/track', async (req, res) => {
+    try {
+      const meta = extractClientMeta(req, (req.body as { referrer?: unknown } | undefined)?.referrer);
+      const now = Date.now();
+      const rateRec = siteAccessTrackLimiter.get(meta.ipAddress);
+      if (rateRec && rateRec.resetAt > now && rateRec.count >= 60) {
+        res.status(202).json({ ok: true });
+        return;
+      }
+      siteAccessTrackLimiter.set(meta.ipAddress, {
+        count: rateRec && rateRec.resetAt > now ? rateRec.count + 1 : 1,
+        resetAt: rateRec && rateRec.resetAt > now ? rateRec.resetAt : now + 60 * 1000,
+      });
+
+      const body = (req.body ?? {}) as {
+        eventType?: unknown;
+        portalView?: unknown;
+        sessionId?: unknown;
+        screenWidth?: unknown;
+      };
+
+      const eventType: WebsiteAccessEventType =
+        body.eventType === 'VIEW_CHANGE' ? 'VIEW_CHANGE' : 'SITE_VISIT';
+      const portalViewLabel = formatPortalViewLabel(body.portalView);
+      const sessionId = sanitizeString(body.sessionId, 'guest', 64);
+
+      const adminAuth = verifyAdminToken(req.headers.authorization);
+      const legalAuth = adminAuth ? null : verifyLegalSession(req.headers.authorization);
+
+      const actorRole = adminAuth
+        ? 'Admin'
+        : legalAuth
+          ? legalAuth.role
+          : 'Pengunjung';
+      const actorLabel = adminAuth
+        ? 'Administrator Utama'
+        : legalAuth
+          ? legalAuth.actorLabel
+          : 'Tamu Portal';
+
+      const widthNote =
+        typeof body.screenWidth === 'number' && Number.isFinite(body.screenWidth)
+          ? ` (layar ${Math.round(body.screenWidth)}px)`
+          : '';
+
+      await appendSiteAccessLog({
+        eventType,
+        portalView: portalViewLabel,
+        actorRole,
+        actorLabel,
+        ipAddress: meta.ipAddress,
+        deviceType: meta.deviceType,
+        browserSummary: meta.browserSummary,
+        referrer: meta.referrer,
+        sessionId,
+        detail:
+          eventType === 'SITE_VISIT'
+            ? `Membuka website pada menu ${portalViewLabel}${widthNote}.`
+            : `Berpindah ke menu ${portalViewLabel}.`,
+      });
+
+      res.status(201).json({ ok: true });
+    } catch (error) {
+      console.error('Failed to track site access:', error);
+      res.status(500).json({ error: 'Gagal mencatat aktivitas akses.' });
+    }
+  });
+
+  // Strictly Admin-only website access log endpoints
+  app.get('/api/site-access/logs', requireAdminAuth, async (_req, res) => {
+    try {
+      const logs = await readSiteAccessLog();
+      res.json(logs);
+    } catch (error) {
+      console.error('Failed to read site access logs:', error);
+      res.status(500).json({ error: 'Gagal memuat log aktivitas masuk website.' });
+    }
+  });
+
+  app.delete('/api/site-access/logs', requireAdminAuth, async (req, res) => {
+    try {
+      const meta = extractClientMeta(req);
+      const clearEntry: WebsiteAccessLogEntry = {
+        id: `ACC-${Date.now().toString(36).toUpperCase()}-CLEAR`,
+        timestamp: new Date().toISOString(),
+        eventType: 'ADMIN_LOGIN',
+        portalView: PORTAL_VIEW_LABELS.admin,
+        actorRole: 'Admin',
+        actorLabel: 'Administrator Utama',
+        ipAddress: meta.ipAddress,
+        deviceType: meta.deviceType,
+        browserSummary: meta.browserSummary,
+        referrer: meta.referrer,
+        sessionId: 'admin-maintenance',
+        detail: 'Admin membersihkan riwayat log aktivitas masuk website.',
+      };
+      await ensureDataDir();
+      await fs.writeFile(SITE_ACCESS_LOG_FILE, JSON.stringify([clearEntry], null, 2), 'utf-8');
+      res.json([clearEntry]);
+    } catch (error) {
+      console.error('Failed to clear site access logs:', error);
+      res.status(500).json({ error: 'Gagal membersihkan log aktivitas website.' });
     }
   });
 

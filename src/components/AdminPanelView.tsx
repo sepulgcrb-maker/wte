@@ -1,22 +1,33 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
+import * as XLSX from 'xlsx';
 import {
+  Activity,
   ArrowLeft,
   CheckCircle2,
   Database,
   Eye,
   EyeOff,
+  FileSpreadsheet,
+  Globe,
   Inbox,
   KeyRound,
   Lock,
   RefreshCw,
   RotateCcw,
   Save,
+  Search,
+  ShieldAlert,
   ShieldCheck,
   Trash2,
   Upload,
 } from 'lucide-react';
 import { DEFAULT_PROJECT_CONFIG } from '../data/defaultProjectData';
-import type { PartnershipRequest, ProjectConfig } from '../types/project';
+import type {
+  PartnershipRequest,
+  ProjectConfig,
+  WebsiteAccessEventType,
+  WebsiteAccessLogEntry,
+} from '../types/project';
 import {
   computeProjectFinancials,
   formatIDRMiliar,
@@ -38,7 +49,7 @@ interface AdminAuthStatus {
   authenticated: boolean;
 }
 
-type AdminTab = 'operations' | 'pricing' | 'capex' | 'opex' | 'company' | 'partnerships';
+type AdminTab = 'operations' | 'pricing' | 'capex' | 'opex' | 'company' | 'partnerships' | 'accesslog';
 
 export function AdminPanelView({
   config,
@@ -68,6 +79,13 @@ export function AdminPanelView({
 
   const [partnerships, setPartnerships] = useState<PartnershipRequest[]>([]);
   const [loadingPartnerships, setLoadingPartnerships] = useState(false);
+
+  const [accessLogs, setAccessLogs] = useState<WebsiteAccessLogEntry[]>([]);
+  const [loadingAccessLogs, setLoadingAccessLogs] = useState(false);
+  const [accessFilter, setAccessFilter] = useState<'ALL' | WebsiteAccessEventType>('ALL');
+  const [accessSearch, setAccessSearch] = useState('');
+  const [confirmClearLogs, setConfirmClearLogs] = useState(false);
+  const [clearingLogs, setClearingLogs] = useState(false);
 
   useEffect(() => {
     setDraft(config);
@@ -122,9 +140,33 @@ export function AdminPanelView({
     }
   };
 
+  const loadAccessLogs = async (tokenOverride?: string) => {
+    const activeToken = tokenOverride ?? adminToken;
+    if (!activeToken) return;
+    setLoadingAccessLogs(true);
+    try {
+      const res = await fetch('/api/site-access/logs', {
+        headers: { Authorization: `Bearer ${activeToken}` },
+      });
+      if (res.status === 401) {
+        onAdminTokenChange(null);
+        return;
+      }
+      if (res.ok) {
+        const list = (await res.json()) as WebsiteAccessLogEntry[];
+        setAccessLogs(list);
+      }
+    } catch {
+      // ignore fetch error
+    } finally {
+      setLoadingAccessLogs(false);
+    }
+  };
+
   useEffect(() => {
     if (authStatus?.authenticated && adminToken) {
       loadPartnerships(adminToken);
+      loadAccessLogs(adminToken);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authStatus?.authenticated, adminToken]);
@@ -191,6 +233,7 @@ export function AdminPanelView({
     } finally {
       onAdminTokenChange(null);
       setPartnerships([]);
+      setAccessLogs([]);
       setStatusMsg(null);
       setAuthStatus((prev) => (prev ? { ...prev, authenticated: false } : prev));
     }
@@ -306,6 +349,89 @@ export function AdminPanelView({
     } finally {
       setResetting(false);
     }
+  };
+
+  const handleClearAccessLogs = async () => {
+    if (!adminToken) return;
+    setClearingLogs(true);
+    try {
+      const res = await fetch('/api/site-access/logs', {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      if (res.status === 401) {
+        onAdminTokenChange(null);
+        return;
+      }
+      if (res.ok) {
+        const next = (await res.json()) as WebsiteAccessLogEntry[];
+        setAccessLogs(next);
+        setConfirmClearLogs(false);
+        setStatusMsg({
+          type: 'ok',
+          text: 'Riwayat log aktivitas masuk website berhasil dibersihkan.',
+        });
+      }
+    } catch {
+      setStatusMsg({
+        type: 'err',
+        text: 'Gagal membersihkan riwayat log aktivitas website.',
+      });
+    } finally {
+      setClearingLogs(false);
+    }
+  };
+
+  const filteredAccessLogs = useMemo(() => {
+    const q = accessSearch.trim().toLowerCase();
+    return accessLogs.filter((entry) => {
+      if (accessFilter !== 'ALL' && entry.eventType !== accessFilter) return false;
+      if (!q) return true;
+      return (
+        entry.actorLabel.toLowerCase().includes(q) ||
+        entry.actorRole.toLowerCase().includes(q) ||
+        entry.portalView.toLowerCase().includes(q) ||
+        entry.ipAddress.toLowerCase().includes(q) ||
+        entry.browserSummary.toLowerCase().includes(q) ||
+        entry.deviceType.toLowerCase().includes(q) ||
+        entry.detail.toLowerCase().includes(q)
+      );
+    });
+  }, [accessLogs, accessFilter, accessSearch]);
+
+  const accessSummary = useMemo(() => {
+    const siteVisits = accessLogs.filter((l) => l.eventType === 'SITE_VISIT').length;
+    const uniqueSessions = new Set(
+      accessLogs.filter((l) => l.sessionId && !l.sessionId.endsWith('-auth')).map((l) => l.sessionId)
+    ).size;
+    const authSuccess = accessLogs.filter(
+      (l) => l.eventType === 'ADMIN_LOGIN' || l.eventType === 'ROLE_LOGIN'
+    ).length;
+    const authFailed = accessLogs.filter(
+      (l) => l.eventType === 'ADMIN_LOGIN_FAILED' || l.eventType === 'ROLE_LOGIN_FAILED'
+    ).length;
+    return { siteVisits, uniqueSessions, authSuccess, authFailed };
+  }, [accessLogs]);
+
+  const handleExportAccessLogsExcel = () => {
+    const safeCell = (val: string) =>
+      /^[=+\-@\t\r]/.test(val) ? `'${val}` : val;
+    const rows = filteredAccessLogs.map((entry) => ({
+      Waktu: new Date(entry.timestamp).toLocaleString('id-ID'),
+      'Jenis Aktivitas': entry.eventType,
+      'Menu / Halaman': safeCell(entry.portalView),
+      Peran: safeCell(entry.actorRole),
+      Identitas: safeCell(entry.actorLabel),
+      'Alamat IP': safeCell(entry.ipAddress),
+      Perangkat: safeCell(entry.deviceType),
+      'Browser & OS': safeCell(entry.browserSummary),
+      Referrer: safeCell(entry.referrer),
+      Keterangan: safeCell(entry.detail),
+    }));
+    const sheet = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, sheet, 'Log Aktivitas Website');
+    XLSX.writeFile(wb, `Log_Aktivitas_Website_${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
 
   const handleDeletePartnership = async (id: string) => {
@@ -560,6 +686,7 @@ export function AdminPanelView({
               { id: 'opex', label: 'OPEX' },
               { id: 'company', label: 'Profil, Logo & Kontak' },
               { id: 'partnerships', label: `Pengajuan Kemitraan (${partnerships.length})` },
+              { id: 'accesslog', label: `Log Aktivitas Masuk (${accessLogs.length})` },
             ] as { id: AdminTab; label: string }[]
           ).map((tab) => (
             <button
@@ -1099,6 +1226,238 @@ export function AdminPanelView({
                       </button>
                     </div>
                   ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'accesslog' && (
+            <div className="space-y-5">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-navy-900/5 border border-navy-900/15 text-[11px] font-semibold text-navy-900 mb-1.5">
+                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                    Akses Terbatas · Hanya Admin
+                  </div>
+                  <h2 className="font-display text-lg font-bold text-navy-900">
+                    Log Aktivitas Masuk Website
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Rekaman kunjungan portal, perpindahan menu, pengajuan kemitraan, serta percobaan masuk Admin dan stakeholder.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => loadAccessLogs()}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${loadingAccessLogs ? 'animate-spin' : ''}`} />
+                    Muat Ulang
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleExportAccessLogsExcel}
+                    disabled={filteredAccessLogs.length === 0}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-emerald-600 bg-emerald-50 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer disabled:opacity-50"
+                  >
+                    <FileSpreadsheet className="h-3.5 w-3.5" />
+                    Export Excel
+                  </button>
+                  {!confirmClearLogs ? (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClearLogs(true)}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-red-200 text-xs font-semibold text-red-700 hover:bg-red-50 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Bersihkan Log
+                    </button>
+                  ) : (
+                    <div className="inline-flex items-center gap-1.5 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1">
+                      <span className="text-[11px] font-semibold text-red-800">Hapus riwayat?</span>
+                      <button
+                        type="button"
+                        onClick={handleClearAccessLogs}
+                        disabled={clearingLogs}
+                        className="px-2 py-1 rounded bg-red-600 text-white text-[11px] font-semibold hover:bg-red-700 cursor-pointer disabled:opacity-60"
+                      >
+                        {clearingLogs ? 'Menghapus...' : 'Ya, Hapus'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmClearLogs(false)}
+                        className="px-2 py-1 rounded bg-white border border-slate-300 text-slate-700 text-[11px] font-semibold hover:bg-slate-50 cursor-pointer"
+                      >
+                        Batal
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* KPI Summary Strip */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div className="flex items-center justify-between text-xs text-slate-500">
+                    <span>Kunjungan Masuk</span>
+                    <Globe className="h-4 w-4 text-emerald-600" />
+                  </div>
+                  <p className="font-display text-xl font-bold text-navy-900 tabular-nums mt-1">
+                    {formatNumberID(accessSummary.siteVisits, 0)}
+                  </p>
+                </div>
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div className="flex items-center justify-between text-xs text-slate-500">
+                    <span>Sesi Unik Tercatat</span>
+                    <Activity className="h-4 w-4 text-navy-700" />
+                  </div>
+                  <p className="font-display text-xl font-bold text-navy-900 tabular-nums mt-1">
+                    {formatNumberID(accessSummary.uniqueSessions, 0)}
+                  </p>
+                </div>
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div className="flex items-center justify-between text-xs text-slate-500">
+                    <span>Login Berhasil</span>
+                    <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                  </div>
+                  <p className="font-display text-xl font-bold text-emerald-700 tabular-nums mt-1">
+                    {formatNumberID(accessSummary.authSuccess, 0)}
+                  </p>
+                </div>
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div className="flex items-center justify-between text-xs text-slate-500">
+                    <span>Percobaan Login Gagal</span>
+                    <ShieldAlert className="h-4 w-4 text-red-600" />
+                  </div>
+                  <p
+                    className={`font-display text-xl font-bold tabular-nums mt-1 ${
+                      accessSummary.authFailed > 0 ? 'text-red-700' : 'text-navy-900'
+                    }`}
+                  >
+                    {formatNumberID(accessSummary.authFailed, 0)}
+                  </p>
+                </div>
+              </div>
+
+              {/* Filter & Search Bar */}
+              <div className="grid sm:grid-cols-12 gap-3">
+                <div className="sm:col-span-4">
+                  <select
+                    value={accessFilter}
+                    onChange={(e) => setAccessFilter(e.target.value as 'ALL' | WebsiteAccessEventType)}
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-xs font-semibold text-navy-900 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    aria-label="Filter jenis aktivitas"
+                  >
+                    <option value="ALL">Semua Aktivitas ({accessLogs.length})</option>
+                    <option value="SITE_VISIT">Kunjungan Masuk Website</option>
+                    <option value="VIEW_CHANGE">Navigasi Menu Portal</option>
+                    <option value="ADMIN_LOGIN">Login Admin Berhasil</option>
+                    <option value="ROLE_LOGIN">Login Stakeholder (Investor/BUMD/Dev)</option>
+                    <option value="ADMIN_LOGIN_FAILED">Percobaan PIN Admin Gagal</option>
+                    <option value="ROLE_LOGIN_FAILED">Percobaan Kode Mitra Gagal</option>
+                    <option value="PARTNERSHIP_SUBMIT">Pengajuan Kemitraan</option>
+                  </select>
+                </div>
+                <div className="sm:col-span-8 relative">
+                  <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={accessSearch}
+                    onChange={(e) => setAccessSearch(e.target.value)}
+                    placeholder="Cari alamat IP, perangkat/browser, peran, menu, atau keterangan..."
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-lg border border-slate-300 text-xs text-navy-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+              </div>
+
+              {/* Activity Table */}
+              {filteredAccessLogs.length === 0 ? (
+                <div className="p-10 text-center rounded-xl border border-dashed border-slate-300 bg-slate-50">
+                  <Activity className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                  <p className="text-sm font-semibold text-slate-700">
+                    Belum ada catatan aktivitas yang sesuai filter
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Setiap pengunjung yang membuka website atau masuk ke portal akan terekam di sini secara otomatis.
+                  </p>
+                </div>
+              ) : (
+                <div className="border border-slate-200 rounded-xl overflow-hidden">
+                  <div className="overflow-auto max-h-[520px] cashflow-scrollbar">
+                    <table className="w-full min-w-[960px] text-xs border-collapse">
+                      <thead className="bg-navy-900 text-white sticky top-0 z-10">
+                        <tr>
+                          <th className="text-left font-semibold px-3.5 py-3 whitespace-nowrap">Waktu</th>
+                          <th className="text-left font-semibold px-3.5 py-3 whitespace-nowrap">Aktivitas</th>
+                          <th className="text-left font-semibold px-3.5 py-3 whitespace-nowrap">Menu / Halaman</th>
+                          <th className="text-left font-semibold px-3.5 py-3 whitespace-nowrap">Peran &amp; Identitas</th>
+                          <th className="text-left font-semibold px-3.5 py-3 whitespace-nowrap">Alamat IP</th>
+                          <th className="text-left font-semibold px-3.5 py-3 whitespace-nowrap">Perangkat &amp; Browser</th>
+                          <th className="text-left font-semibold px-3.5 py-3">Keterangan</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 bg-white">
+                        {filteredAccessLogs.map((entry) => {
+                          const eventLabel =
+                            entry.eventType === 'SITE_VISIT'
+                              ? 'Masuk Website'
+                              : entry.eventType === 'VIEW_CHANGE'
+                                ? 'Buka Menu'
+                                : entry.eventType === 'ADMIN_LOGIN'
+                                  ? 'Login Admin'
+                                  : entry.eventType === 'ROLE_LOGIN'
+                                    ? 'Login Mitra'
+                                    : entry.eventType === 'ADMIN_LOGIN_FAILED'
+                                      ? 'Admin Gagal'
+                                      : entry.eventType === 'ROLE_LOGIN_FAILED'
+                                        ? 'Mitra Gagal'
+                                        : 'Kirim Kemitraan';
+
+                          const eventColor =
+                            entry.eventType === 'ADMIN_LOGIN_FAILED' ||
+                            entry.eventType === 'ROLE_LOGIN_FAILED'
+                              ? 'text-red-700 bg-red-50 border-red-200'
+                              : entry.eventType === 'ADMIN_LOGIN' ||
+                                  entry.eventType === 'ROLE_LOGIN' ||
+                                  entry.eventType === 'PARTNERSHIP_SUBMIT'
+                                ? 'text-emerald-800 bg-emerald-50 border-emerald-200'
+                                : 'text-navy-900 bg-slate-100 border-slate-200';
+
+                          return (
+                            <tr key={entry.id} className="hover:bg-slate-50/80 transition-colors">
+                              <td className="px-3.5 py-2.5 font-mono text-slate-600 whitespace-nowrap tabular-nums">
+                                {new Date(entry.timestamp).toLocaleString('id-ID')}
+                              </td>
+                              <td className="px-3.5 py-2.5 whitespace-nowrap">
+                                <span
+                                  className={`inline-block px-2 py-0.5 rounded border text-[11px] font-semibold ${eventColor}`}
+                                >
+                                  {eventLabel}
+                                </span>
+                              </td>
+                              <td className="px-3.5 py-2.5 font-medium text-navy-900 whitespace-nowrap">
+                                {entry.portalView}
+                              </td>
+                              <td className="px-3.5 py-2.5 whitespace-nowrap">
+                                <div className="font-semibold text-navy-900">{entry.actorRole}</div>
+                                <div className="text-[11px] text-slate-500">{entry.actorLabel}</div>
+                              </td>
+                              <td className="px-3.5 py-2.5 font-mono text-slate-700 whitespace-nowrap tabular-nums">
+                                {entry.ipAddress}
+                              </td>
+                              <td className="px-3.5 py-2.5 whitespace-nowrap">
+                                <div className="text-slate-800 font-medium">{entry.deviceType}</div>
+                                <div className="text-[11px] text-slate-500">{entry.browserSummary}</div>
+                              </td>
+                              <td className="px-3.5 py-2.5 text-slate-700">{entry.detail}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               )}
             </div>

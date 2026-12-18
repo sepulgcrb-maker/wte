@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AdminPanelView } from './components/AdminPanelView';
 import { CooperationImpactRoadmapContact } from './components/CooperationImpactRoadmapContact';
 import { CorporateLegalView } from './components/CorporateLegalView';
@@ -16,12 +16,29 @@ import type { PortalView, ProjectConfig } from './types/project';
 import { exportProposalPDF } from './utils/exporters';
 import { computeProjectFinancials } from './utils/financialEngine';
 
+function getOrCreateVisitSessionId(): string {
+  try {
+    const key = 'foresyndo_visit_session_id';
+    const existing = window.sessionStorage.getItem(key);
+    if (existing) return existing;
+    const next =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID().slice(0, 12)
+        : Math.random().toString(36).slice(2, 12);
+    window.sessionStorage.setItem(key, next);
+    return next;
+  } catch {
+    return 'session-anon';
+  }
+}
+
 export default function App() {
   const [config, setConfig] = useState<ProjectConfig>(DEFAULT_PROJECT_CONFIG);
   const [activeView, setActiveView] = useState<PortalView>('portal');
   const [loadingConfig, setLoadingConfig] = useState(true);
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [legalToken, setLegalToken] = useState<string | null>(null);
+  const hasTrackedInitialVisitRef = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -42,6 +59,30 @@ export default function App() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    const sessionId = getOrCreateVisitSessionId();
+    const eventType = hasTrackedInitialVisitRef.current ? 'VIEW_CHANGE' : 'SITE_VISIT';
+    hasTrackedInitialVisitRef.current = true;
+    const authTok = adminToken ?? legalToken;
+
+    fetch('/api/site-access/track', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(authTok ? { Authorization: `Bearer ${authTok}` } : {}),
+      },
+      body: JSON.stringify({
+        eventType,
+        portalView: activeView,
+        sessionId,
+        screenWidth: typeof window !== 'undefined' ? window.innerWidth : undefined,
+        referrer: typeof document !== 'undefined' ? document.referrer : '',
+      }),
+    }).catch(() => {
+      // Non-blocking site visit telemetry
+    });
+  }, [activeView]);
 
   const financials = useMemo(() => computeProjectFinancials(config), [config]);
 

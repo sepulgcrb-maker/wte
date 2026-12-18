@@ -601,4 +601,27 @@ export interface ProjectMilestoneWorkspaceData {
   updatedAt: string;
 }
 
+export type WebsiteAccessEventType =
+  | 'SITE_VISIT'
+  | 'VIEW_CHANGE'
+  | 'ADMIN_LOGIN'
+  | 'ADMIN_LOGIN_FAILED'
+  | 'ROLE_LOGIN'
+  | 'ROLE_LOGIN_FAILED'
+  | 'PARTNERSHIP_SUBMIT';
+
+export interface WebsiteAccessLogEntry {
+  id: string;
+  timestamp: string;
+  eventType: WebsiteAccessEventType;
+  portalView: string;
+  actorRole: string;
+  actorLabel: string;
+  ipAddress: string;
+  deviceType: string;
+  browserSummary: string;
+  referrer: string;
+  sessionId: string;
+  detail: string;
+}
 
