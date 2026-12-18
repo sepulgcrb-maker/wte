@@ -18,6 +18,7 @@ import type {
 } from '../../types/project';
 import { formatIDRExact, formatNumberID } from '../../utils/financialEngine';
 import { computeMilestoneFinancialRow, computeProjectPerformance } from '../../utils/milestoneMetrics';
+import { PdfCanvasPreview } from '../PdfCanvasPreview';
 
 interface MilestoneFinancialTabProps {
   workspace: ProjectMilestoneWorkspaceData;
@@ -754,11 +755,17 @@ export function MilestoneFinancialTab({
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="flex-1 bg-slate-100 overflow-auto flex items-center justify-center p-3">
+            <div className="flex-1 bg-slate-200 overflow-hidden flex items-center justify-center">
               {previewUrl.mime.startsWith('image/') ? (
-                <img src={previewUrl.url} alt={previewUrl.title} className="max-h-full max-w-full object-contain" />
-              ) : previewUrl.mime === 'application/pdf' ? (
-                <iframe src={previewUrl.url} title={previewUrl.title} className="w-full h-full rounded border" />
+                <div className="w-full h-full overflow-auto cashflow-scrollbar flex p-4 sm:p-6">
+                  <img
+                    src={previewUrl.url}
+                    alt={previewUrl.title}
+                    className="m-auto max-h-full max-w-full object-contain bg-white rounded-lg shadow border border-slate-300 p-2"
+                  />
+                </div>
+              ) : previewUrl.mime.includes('pdf') || previewUrl.title.toLowerCase().endsWith('.pdf') ? (
+                <PdfCanvasPreview blobUrl={previewUrl.url} title={previewUrl.title} />
               ) : (
                 <div className="text-center text-xs text-slate-600 p-6">
                   Pratinjau langsung hanya tersedia untuk PDF dan gambar. Silakan gunakan tombol Unduh untuk DOCX.

@@ -770,7 +770,7 @@ export const DEFAULT_LEGAL_DOCUMENTS: LegalDocumentCategory[] = [
     fileName: 'NPWP_614911998445000_PT_FORESYNDO_GLOBAL_INDONESIA.jpg',
     storedFileName: 'legal_npwp-fgi.jpg',
     mimeType: 'image/jpeg',
-    fileSizeBytes: 12560,
+    fileSizeBytes: 87957,
     uploadedAt: '2026-12-15T12:01:00.000Z',
     uploadedByRole: 'Admin (Pemilik Dokumen)',
     verifiedBy: 'Dokumen Autentik Terunggah (Kartu NPWP DJP)',

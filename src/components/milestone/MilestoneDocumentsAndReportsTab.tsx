@@ -29,6 +29,7 @@ import {
   exportMilestoneReportPDF,
   MILESTONE_REPORT_META,
 } from '../../utils/milestoneExporters';
+import { PdfCanvasPreview } from '../PdfCanvasPreview';
 import { computeMilestoneProgressPercent, computeProjectPerformance } from '../../utils/milestoneMetrics';
 import { formatIDRExact } from '../../utils/financialEngine';
 
@@ -621,19 +622,17 @@ export function MilestoneDocumentsAndReportsTab({
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <div className="flex-1 bg-slate-100 overflow-auto flex items-center justify-center p-3">
+              <div className="flex-1 bg-slate-200 overflow-hidden flex items-center justify-center">
                 {previewFile.mime.startsWith('image/') ? (
-                  <img
-                    src={previewFile.url}
-                    alt={previewFile.title}
-                    className="max-h-full max-w-full object-contain"
-                  />
-                ) : previewFile.mime === 'application/pdf' ? (
-                  <iframe
-                    src={previewFile.url}
-                    title={previewFile.title}
-                    className="w-full h-full rounded border"
-                  />
+                  <div className="w-full h-full overflow-auto cashflow-scrollbar flex p-4 sm:p-6">
+                    <img
+                      src={previewFile.url}
+                      alt={previewFile.title}
+                      className="m-auto max-h-full max-w-full object-contain bg-white rounded-lg shadow border border-slate-300 p-2"
+                    />
+                  </div>
+                ) : previewFile.mime.includes('pdf') || previewFile.title.toLowerCase().endsWith('.pdf') ? (
+                  <PdfCanvasPreview blobUrl={previewFile.url} title={previewFile.title} />
                 ) : (
                   <div className="text-xs text-slate-600 p-6">
                     Gunakan tombol Unduh untuk membuka berkas DOCX.

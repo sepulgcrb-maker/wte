@@ -11,6 +11,7 @@ import {
   FileText,
   KeyRound,
   Lock,
+  RotateCw,
   Save,
   ShieldAlert,
   ShieldCheck,
@@ -18,6 +19,8 @@ import {
   Upload,
   UserCheck,
   X,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import type {
   LegalAuditLogEntry,
@@ -29,6 +32,7 @@ import type {
   ProjectConfig,
 } from '../types/project';
 import { exportLegalDueDiligencePDF } from '../utils/exporters';
+import { PdfCanvasPreview } from './PdfCanvasPreview';
 
 interface CorporateLegalViewProps {
   config: ProjectConfig;
@@ -95,6 +99,8 @@ export function CorporateLegalView({
     mimeType: string;
   } | null>(null);
   const [previewLoadingId, setPreviewLoadingId] = useState<string | null>(null);
+  const [previewZoom, setPreviewZoom] = useState(1);
+  const [previewRotation, setPreviewRotation] = useState(0);
 
   // Role PIN management (Admin only)
   const [targetRoleForPin, setTargetRoleForPin] = useState<'Investor' | 'BUMD' | 'Developer'>('Investor');
@@ -422,6 +428,8 @@ export function CorporateLegalView({
       }
       const blob = await res.blob();
       const blobUrl = URL.createObjectURL(blob);
+      setPreviewZoom(1);
+      setPreviewRotation(0);
       setPreviewState((prev) => {
         if (prev?.blobUrl) URL.revokeObjectURL(prev.blobUrl);
         return { doc, blobUrl, mimeType: blob.type || doc.mimeType };
@@ -1540,74 +1548,179 @@ export function CorporateLegalView({
       )}
 
       {/* WATERMARKED PREVIEW MODAL */}
-      {previewState && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="max-w-5xl w-full h-[86vh] rounded-2xl bg-white border border-slate-300 shadow-2xl flex flex-col overflow-hidden">
-            <div className="px-5 py-3.5 bg-[#06101E] text-white flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-emerald-300 truncate">
-                  PRATINJAU RAHASIA BERWATERMARK · {currentRole.toUpperCase()} ({authStatus.actorLabel})
-                </p>
-                <h3 className="font-display font-bold text-sm sm:text-base truncate">
-                  {previewState.doc.categoryTitle} — {previewState.doc.fileName}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  URL.revokeObjectURL(previewState.blobUrl);
-                  setPreviewState(null);
-                }}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white cursor-pointer shrink-0"
-              >
-                <X className="h-4 w-4" />
-                Tutup
-              </button>
-            </div>
+      {previewState && (() => {
+        const lowerMime = previewState.mimeType.toLowerCase();
+        const lowerName = previewState.doc.fileName.toLowerCase();
+        const isPdf = lowerMime.includes('pdf') || lowerName.endsWith('.pdf');
+        const isImage =
+          lowerMime.startsWith('image/') ||
+          /\.(png|jpe?g|webp|gif)$/i.test(lowerName);
 
-            <div className="relative flex-1 bg-slate-200 overflow-hidden flex items-center justify-center">
-              {previewState.mimeType.includes('pdf') ? (
-                <iframe
-                  title={previewState.doc.fileName}
-                  src={previewState.blobUrl}
-                  className="w-full h-full border-0"
-                />
-              ) : previewState.mimeType.startsWith('image/') ? (
-                <img
-                  src={previewState.blobUrl}
-                  alt={previewState.doc.fileName}
-                  className="max-w-full max-h-full object-contain"
-                />
-              ) : (
-                <div className="p-8 text-center bg-white rounded-xl border border-slate-300 max-w-md space-y-3">
-                  <FileText className="h-10 w-10 text-navy-900 mx-auto" />
-                  <p className="font-display font-bold text-navy-900 text-sm">
-                    Pratinjau Langsung Tidak Tersedia untuk Berkas DOCX
+        return (
+          <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="max-w-5xl w-full h-[86vh] rounded-2xl bg-white border border-slate-300 shadow-2xl flex flex-col overflow-hidden">
+              <div className="px-5 py-3.5 bg-[#06101E] text-white flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold text-emerald-300 truncate">
+                    PRATINJAU RAHASIA BERWATERMARK · {currentRole.toUpperCase()} ({authStatus.actorLabel})
                   </p>
-                  <p className="text-xs text-slate-600">
-                    Gunakan tombol Download sesuai hak akses peran Anda untuk membuka berkas ini.
-                  </p>
+                  <h3 className="font-display font-bold text-sm sm:text-base truncate">
+                    {previewState.doc.categoryTitle} — {previewState.doc.fileName}
+                  </h3>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {(isImage || isPdf) && (
+                    <div className="hidden sm:flex items-center gap-1 bg-white/10 rounded-lg px-1.5 py-1">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))))}
+                        className="p-1 rounded hover:bg-white/15 text-white cursor-pointer"
+                        title="Perkecil"
+                        aria-label="Perkecil dokumen"
+                      >
+                        <ZoomOut className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="font-mono text-[11px] tabular-nums px-1.5 text-slate-200">
+                        {Math.round(previewZoom * 100)}%
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewZoom((z) => Math.min(2.25, Number((z + 0.25).toFixed(2))))}
+                        className="p-1 rounded hover:bg-white/15 text-white cursor-pointer"
+                        title="Perbesar"
+                        aria-label="Perbesar dokumen"
+                      >
+                        <ZoomIn className="h-3.5 w-3.5" />
+                      </button>
+                      {isImage && (
+                        <button
+                          type="button"
+                          onClick={() => setPreviewRotation((r) => (r + 90) % 360)}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded hover:bg-white/15 text-[11px] font-semibold text-white cursor-pointer"
+                          title="Putar 90°"
+                        >
+                          <RotateCw className="h-3.5 w-3.5" />
+                          Putar
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      URL.revokeObjectURL(previewState.blobUrl);
+                      setPreviewState(null);
+                    }}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white cursor-pointer"
+                  >
+                    <X className="h-4 w-4" />
+                    Tutup
+                  </button>
+                </div>
+              </div>
+
+              {(isImage || isPdf) && (
+                <div className="sm:hidden px-4 py-2 bg-slate-900 text-white flex items-center justify-between border-t border-white/10 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))))}
+                      className="p-1.5 rounded bg-white/10 cursor-pointer"
+                      aria-label="Perkecil dokumen"
+                    >
+                      <ZoomOut className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="font-mono tabular-nums px-1">{Math.round(previewZoom * 100)}%</span>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewZoom((z) => Math.min(2.25, Number((z + 0.25).toFixed(2))))}
+                      className="p-1.5 rounded bg-white/10 cursor-pointer"
+                      aria-label="Perbesar dokumen"
+                    >
+                      <ZoomIn className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  {isImage && (
+                    <button
+                      type="button"
+                      onClick={() => setPreviewRotation((r) => (r + 90) % 360)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white/10 font-semibold cursor-pointer"
+                    >
+                      <RotateCw className="h-3.5 w-3.5" />
+                      Putar 90°
+                    </button>
+                  )}
                 </div>
               )}
 
-              {/* Diagonal Security Watermark Overlay */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none select-none absolute inset-0 flex items-center justify-center overflow-hidden"
-              >
-                <div className="-rotate-25 text-center space-y-12 opacity-25">
-                  <p className="font-mono text-lg sm:text-2xl font-extrabold text-red-700 tracking-widest">
-                    RAHASIA · DUE DILIGENCE · {currentRole.toUpperCase()} ({authStatus.actorLabel})
-                  </p>
-                  <p className="font-mono text-sm sm:text-lg font-bold text-red-700 tracking-widest">
+              <div className="relative flex-1 bg-slate-200 overflow-hidden flex items-center justify-center">
+                {isPdf ? (
+                  <PdfCanvasPreview
+                    blobUrl={previewState.blobUrl}
+                    title={previewState.doc.fileName}
+                    zoom={previewZoom}
+                  />
+                ) : isImage ? (
+                  <div className="w-full h-full overflow-auto cashflow-scrollbar flex p-4 sm:p-8">
+                    <div
+                      className="relative m-auto bg-white rounded-xl shadow-lg border border-slate-300 p-2 sm:p-3 transition-all duration-200 ease-out shrink-0"
+                      style={{
+                        width: `${Math.round(previewZoom * 680)}px`,
+                        maxWidth: previewZoom <= 1 ? 'min(88vw, 760px)' : 'none',
+                      }}
+                    >
+                      <img
+                        src={previewState.blobUrl}
+                        alt={previewState.doc.fileName}
+                        style={{
+                          transform: previewRotation ? `rotate(${previewRotation}deg)` : undefined,
+                          transformOrigin: 'center center',
+                        }}
+                        className={`w-full h-auto object-contain mx-auto transition-transform duration-200 ease-out ${
+                          previewZoom <= 1 ? 'max-h-[64vh]' : ''
+                        }`}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-8 text-center bg-white rounded-xl border border-slate-300 max-w-md space-y-3">
+                    <FileText className="h-10 w-10 text-navy-900 mx-auto" />
+                    <p className="font-display font-bold text-navy-900 text-sm">
+                      Pratinjau Langsung Tidak Tersedia untuk Berkas DOCX
+                    </p>
+                    <p className="text-xs text-slate-600">
+                      Gunakan tombol Download sesuai hak akses peran Anda untuk membuka berkas ini.
+                    </p>
+                  </div>
+                )}
+
+                {/* Diagonal Security Watermark Overlay */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none select-none absolute inset-0 flex flex-col justify-between p-4 overflow-hidden"
+                >
+                  <div className="flex items-center justify-between text-[10px] sm:text-xs font-mono font-bold text-red-700/65 bg-white/75 backdrop-blur-[1px] px-2.5 py-1 rounded border border-red-200/80 self-start">
+                    <span>
+                      CONFIDENTIAL · {currentRole.toUpperCase()} ({authStatus.actorLabel})
+                    </span>
+                  </div>
+                  <div className="self-center -rotate-20 text-center space-y-8 opacity-15">
+                    <p className="font-mono text-base sm:text-2xl font-extrabold text-red-700 tracking-widest">
+                      RAHASIA · DUE DILIGENCE · {currentRole.toUpperCase()} ({authStatus.actorLabel})
+                    </p>
+                    <p className="font-mono text-xs sm:text-base font-bold text-red-700 tracking-widest">
+                      {config.company.companyName} · {new Date().toISOString().slice(0, 10)}
+                    </p>
+                  </div>
+                  <div className="text-[10px] sm:text-xs font-mono font-semibold text-red-700/70 bg-white/75 backdrop-blur-[1px] px-2.5 py-1 rounded border border-red-200/80 self-end">
                     {config.company.companyName} · {new Date().toISOString().slice(0, 10)}
-                  </p>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
